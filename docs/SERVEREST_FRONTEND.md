@@ -1,22 +1,22 @@
-# ServeRest Frontend - Domain Map (DDD)
+# ServeRest Frontend - Mapa de Domínio (DDD)
 
-Introduction to the ServeRest storefront at [front.serverest.dev](https://front.serverest.dev). Single-page application (SPA) that consumes the ServeRest API at [serverest.dev](https://serverest.dev).
+Introdução à vitrine ServeRest em [front.serverest.dev](https://front.serverest.dev). Aplicação de página única (SPA) que consome a API ServeRest em [serverest.dev](https://serverest.dev).
 
-For API contracts, persistence, and backend rules, see [SERVEREST_BACKEND.md](./SERVEREST_BACKEND.md).
+Para contratos de API, persistência e regras de backend, consulte [SERVEREST_BACKEND.md](./SERVEREST_BACKEND.md).
 
-**Base URLs**
+**URLs base**
 
-| Layer | Environment | URL |
+| Camada | Ambiente | URL |
 |---|---|---|
 | Frontend (UI) | Online | `https://front.serverest.dev` |
 | Backend (API) | Online | `https://serverest.dev` |
 | Backend (API) | Local | `http://localhost:3000` |
 
-This Cypress project targets the online frontend (`cypress.config.js` → `e2e.baseUrl`) and the online API (`cypress/support/config.js` → `API_BASE_URL`).
+Este projeto Cypress aponta para o frontend online (`cypress.config.js` → `e2e.baseUrl`) e para a API online (`cypress/support/config.js` → `API_BASE_URL`).
 
 ---
 
-## Context map
+## Mapa de contexto
 
 ```mermaid
 flowchart LR
@@ -45,31 +45,31 @@ flowchart LR
   CartUI --> Produtos
 ```
 
-| Bounded context (UI) | User-facing responsibility | Backend dependency |
+| Contexto delimitado (UI) | Responsabilidade voltada ao usuário | Dependência de backend |
 |---|---|---|
-| **Authentication** | Login, logout, session handling | `POST /login` |
-| **User Management** | Register users, admin user CRUD | `/usuarios` |
-| **Product Catalog** | Browse and manage store products | `/produtos` |
-| **Ordering** | Add items, review cart, complete or cancel purchase | `/carrinhos` |
+| **Autenticação** | Login, logout, gerenciamento de sessão | `POST /login` |
+| **Gestão de Usuários** | Cadastro de usuários, CRUD admin de usuários | `/usuarios` |
+| **Catálogo de Produtos** | Navegar e gerenciar produtos da loja | `/produtos` |
+| **Pedidos** | Adicionar itens, revisar carrinho, concluir ou cancelar compra | `/carrinhos` |
 
-The frontend does not own business rules. Stock reservation, one-cart-per-user, and admin checks are enforced by the API.
+O frontend não possui regras de negócio. Reserva de estoque, um carrinho por usuário e verificações de admin são aplicadas pela API.
 
 ---
 
-## Application routes
+## Rotas da aplicação
 
-Routes observed in UI tests and project guidelines (relative to `baseUrl`):
+Rotas observadas em testes de UI e nas diretrizes do projeto (relativas ao `baseUrl`):
 
-| Route | Purpose | Auth |
+| Rota | Propósito | Auth |
 |---|---|---|
-| `/` | Login screen | Public |
-| `/admin/home` | Post-login landing / navigation hub | Authenticated |
-| Product list pages | Browse catalog, add to cart | Authenticated |
-| `/carrinho` | Cart review and checkout actions | Authenticated |
-| User management pages | Admin CRUD for users | Admin |
-| Product management pages | Admin CRUD for products | Admin |
+| `/` | Tela de login | Pública |
+| `/admin/home` | Página inicial pós-login / hub de navegação | Autenticado |
+| Páginas de listagem de produtos | Navegar no catálogo, adicionar ao carrinho | Autenticado |
+| `/carrinho` | Revisão do carrinho e ações de checkout | Autenticado |
+| Páginas de gestão de usuários | CRUD admin de usuários | Admin |
+| Páginas de gestão de produtos | CRUD admin de produtos | Admin |
 
-After a successful login, navigation lands on `/admin/home`:
+Após um login bem-sucedido, a navegação vai para `/admin/home`:
 
 ```js
 cy.visit("/");
@@ -77,7 +77,7 @@ loginPage.login(email, password);
 cy.url().should("include", "/admin/home");
 ```
 
-Cart navigation:
+Navegação do carrinho:
 
 ```js
 cartPage.openCart();
@@ -86,50 +86,50 @@ cy.url().should("include", "/carrinho");
 
 ---
 
-## Cross-cutting concerns
+## Preocupações transversais
 
-### Session and token storage
+### Armazenamento de sessão e token
 
-The UI authenticates via `POST /login` and stores the returned `authorization` value (Bearer token). That token is sent on protected API calls (cart creation, checkout, admin product mutations).
+A UI autentica via `POST /login` e armazena o valor `authorization` retornado (token Bearer). Esse token é enviado em chamadas protegidas à API (criação de carrinho, checkout, mutações admin de produtos).
 
-Token lifetime: **600 seconds** (10 minutes). Expired tokens yield API `401` responses; the UI should redirect to login.
+Tempo de vida do token: **600 segundos** (10 minutos). Tokens expirados geram respostas `401` da API; a UI deve redirecionar para o login.
 
-### Role-based UI
+### UI baseada em papéis
 
-Users with `administrador: "true"` can access product and user management screens. Non-admin users can browse products and manage their own cart.
+Usuários com `administrador: "true"` podem acessar telas de gestão de produtos e usuários. Usuários não admin podem navegar nos produtos e gerenciar o próprio carrinho.
 
-Seed admin for manual exploration: `fulano@qa.com` / `teste`.
+Admin seed para exploração manual: `fulano@qa.com` / `teste`.
 
-### Test selectors (`data-testid`)
+### Seletores de teste (`data-testid`)
 
-The storefront exposes stable selectors for automation. Use `cy.getByTestId(testId)` (defined in `cypress/support/commands.js`) or page objects that wrap it.
+A vitrine expõe seletores estáveis para automação. Use `cy.getByTestId(testId)` (definido em `cypress/support/commands.js`) ou page objects que o encapsulam.
 
-| Selector | Element | Screen |
+| Seletor | Elemento | Tela |
 |---|---|---|
-| `[data-testid='email']` | Email input | Login, user registration |
-| `[data-testid='senha']` | Password input | Login |
-| `[data-testid='entrar']` | Login submit button | Login |
-| `[data-testid='nome']` | Name input | User/product registration |
-| `[data-testid='password']` | Password input | User registration |
-| `[data-testid='checkbox']` | Admin checkbox | User registration |
-| `[data-testid='cadastrarUsuario']` | Register user submit | Admin user registration |
-| `[data-testid='preco']` | Price input | Product registration |
-| `[data-testid='descricao']` | Description input | Product registration |
-| `[data-testid='quantity']` | Quantity input | Product registration |
-| `[data-testid='cadastarProdutos']` | Register product submit | Admin product registration (note frontend typo) |
-| `[data-testid='listarUsuarios']` | List users link | Admin home |
-| `[data-testid='cadastrarUsuarios']` | Register users link | Admin home |
-| `[data-testid='listarProdutos']` | List products link | Admin home |
-| `[data-testid='cadastrarProdutos']` | Register products link | Admin home |
-| `[data-testid='logout']` | Logout button | Admin/client navbar |
-| `[data-testid='shopping-cart-product-quantity']` | Cart line-item quantity | Cart |
-| `button` containing `Excluir` | Delete row action | User/product list (no `data-testid`; scope via table row) |
+| `[data-testid='email']` | Campo de e-mail | Login, cadastro de usuário |
+| `[data-testid='senha']` | Campo de senha | Login |
+| `[data-testid='entrar']` | Botão de envio do login | Login |
+| `[data-testid='nome']` | Campo de nome | Cadastro de usuário/produto |
+| `[data-testid='password']` | Campo de senha | Cadastro de usuário |
+| `[data-testid='checkbox']` | Checkbox de admin | Cadastro de usuário |
+| `[data-testid='cadastrarUsuario']` | Envio do cadastro de usuário | Cadastro admin de usuário |
+| `[data-testid='preco']` | Campo de preço | Cadastro de produto |
+| `[data-testid='descricao']` | Campo de descrição | Cadastro de produto |
+| `[data-testid='quantity']` | Campo de quantidade | Cadastro de produto |
+| `[data-testid='cadastarProdutos']` | Envio do cadastro de produto | Cadastro admin de produto (observe o typo no frontend) |
+| `[data-testid='listarUsuarios']` | Link de listar usuários | Home admin |
+| `[data-testid='cadastrarUsuarios']` | Link de cadastrar usuários | Home admin |
+| `[data-testid='listarProdutos']` | Link de listar produtos | Home admin |
+| `[data-testid='cadastrarProdutos']` | Link de cadastrar produtos | Home admin |
+| `[data-testid='logout']` | Botão de logout | Navbar admin/cliente |
+| `[data-testid='shopping-cart-product-quantity']` | Quantidade do item no carrinho | Carrinho |
+| `button` contendo `Excluir` | Ação de excluir linha | Lista de usuários/produtos (sem `data-testid`; escopo via linha da tabela) |
 
-### Page object selector reference
+### Referência de seletores dos page objects
 
-Selectors used by page objects under `cypress/pages/`:
+Seletores usados pelos page objects em `cypress/pages/`:
 
-| Page object | Element | Query |
+| Page object | Elemento | Query |
 |---|---|---|
 | `LoginPage` | `emailInput` | `[data-testid='email']` |
 | `LoginPage` | `passwordInput` | `[data-testid='senha']` |
@@ -143,7 +143,7 @@ Selectors used by page objects under `cypress/pages/`:
 | `RegisterProductPage` | `priceInput` | `[data-testid='preco']` |
 | `RegisterProductPage` | `descriptionInput` | `[data-testid='descricao']` |
 | `RegisterProductPage` | `quantityInput` | `[data-testid='quantity']` |
-| `RegisterProductPage` | `submitButton` | `[data-testid='cadastarProdutos']` (frontend typo) |
+| `RegisterProductPage` | `submitButton` | `[data-testid='cadastarProdutos']` (typo no frontend) |
 | `AdminHomePage` | `usersListLink` | `[data-testid='listarUsuarios']` |
 | `AdminHomePage` | `userRegisterLink` | `[data-testid='cadastrarUsuarios']` |
 | `AdminHomePage` | `productsListLink` | `[data-testid='listarProdutos']` |
@@ -154,7 +154,7 @@ Selectors used by page objects under `cypress/pages/`:
 | `ProductsListPage` | `productRow(name)` | `cy.contains('tr', name)` |
 | `ProductsListPage` | `deleteButtonInRow(name)` | `cy.contains('tr', name).contains('button', 'Excluir')` |
 
-Example page object pattern from this project:
+Exemplo de padrão de page object deste projeto:
 
 ```js
 export default class LoginPage {
@@ -180,18 +180,18 @@ export default class LoginPage {
 
 ---
 
-## Authentication context
+## Contexto de Autenticação
 
-### UI aggregate: Authenticated session
+### Agregado de UI: Sessão autenticada
 
-| Concept | Details |
+| Conceito | Detalhes |
 |---|---|
-| **Trigger** | User submits login form |
-| **API call** | `POST /login` with `{ email, password }` |
-| **Success** | Redirect to `/admin/home`; token stored client-side |
-| **Failure** | Error message shown on login page |
+| **Gatilho** | Usuário envia o formulário de login |
+| **Chamada à API** | `POST /login` com `{ email, password }` |
+| **Sucesso** | Redirecionamento para `/admin/home`; token armazenado no cliente |
+| **Falha** | Mensagem de erro exibida na página de login |
 
-**API request (behind the login form)**
+**Requisição à API (por trás do formulário de login)**
 
 ```http
 POST /login HTTP/1.1
@@ -204,7 +204,7 @@ Content-Type: application/json
 }
 ```
 
-**API response `200`**
+**Resposta da API `200`**
 
 ```json
 {
@@ -213,28 +213,28 @@ Content-Type: application/json
 }
 ```
 
-### UI flow: Login and logout
+### Fluxo de UI: Login e logout
 
-1. Visit `/`.
-2. Enter email and password; submit.
-3. App calls `POST /login`.
-4. On success, redirect to `/admin/home`.
-5. Logout clears the session and returns to `/`.
+1. Visite `/`.
+2. Informe e-mail e senha; envie.
+3. O app chama `POST /login`.
+4. Em caso de sucesso, redireciona para `/admin/home`.
+5. O logout limpa a sessão e retorna para `/`.
 
 ---
 
-## User Management context
+## Contexto de Gestão de Usuários
 
-### UI capabilities
+### Capacidades da UI
 
-| Action | Typical UI path | API call |
+| Ação | Caminho típico na UI | Chamada à API |
 |---|---|---|
-| Register new user | Registration form | `POST /usuarios` |
-| List users | Admin user list | `GET /usuarios` |
-| Edit user | Admin edit form | `PUT /usuarios/:id` |
-| Delete user | Admin delete action | `DELETE /usuarios/:id` |
+| Cadastrar novo usuário | Formulário de cadastro | `POST /usuarios` |
+| Listar usuários | Lista admin de usuários | `GET /usuarios` |
+| Editar usuário | Formulário admin de edição | `PUT /usuarios/:id` |
+| Excluir usuário | Ação admin de exclusão | `DELETE /usuarios/:id` |
 
-**Register request (API)**
+**Requisição de cadastro (API)**
 
 ```json
 {
@@ -245,7 +245,7 @@ Content-Type: application/json
 }
 ```
 
-**Register response `201`**
+**Resposta de cadastro `201`**
 
 ```json
 {
@@ -254,30 +254,30 @@ Content-Type: application/json
 }
 ```
 
-### UI flow: Register and manage users
+### Fluxo de UI: Cadastrar e gerenciar usuários
 
-1. Open registration (from login area or admin section).
-2. Fill `nome`, `email`, `password`, `administrador`.
-3. Submit - app calls `POST /usuarios`.
-4. Admin users can list, edit, or delete via user management screens.
-5. Deleting a user with an active cart fails at the API layer.
+1. Abra o cadastro (a partir da área de login ou da seção admin).
+2. Preencha `nome`, `email`, `password`, `administrador`.
+3. Envie - o app chama `POST /usuarios`.
+4. Usuários admin podem listar, editar ou excluir pelas telas de gestão de usuários.
+5. Excluir um usuário com carrinho ativo falha na camada da API.
 
 ---
 
-## Product Catalog context
+## Contexto de Catálogo de Produtos
 
-### UI capabilities
+### Capacidades da UI
 
-| Action | Who | API call |
+| Ação | Quem | Chamada à API |
 |---|---|---|
-| Browse products | Any authenticated user | `GET /produtos` |
-| View product detail | Any authenticated user | `GET /produtos/:id` |
-| Create product | Admin | `POST /produtos` |
-| Update product | Admin | `PUT /produtos/:id` |
-| Delete product | Admin | `DELETE /produtos/:id` |
-| Add to cart | Any authenticated user | Leads to `POST /carrinhos` (Ordering context) |
+| Navegar nos produtos | Qualquer usuário autenticado | `GET /produtos` |
+| Ver detalhe do produto | Qualquer usuário autenticado | `GET /produtos/:id` |
+| Criar produto | Admin | `POST /produtos` |
+| Atualizar produto | Admin | `PUT /produtos/:id` |
+| Excluir produto | Admin | `DELETE /produtos/:id` |
+| Adicionar ao carrinho | Qualquer usuário autenticado | Leva a `POST /carrinhos` (contexto de Pedidos) |
 
-**Product list response (API)**
+**Resposta de listagem de produtos (API)**
 
 ```json
 {
@@ -294,36 +294,36 @@ Content-Type: application/json
 }
 ```
 
-### UI flow: Admin manages catalog
+### Fluxo de UI: Admin gerencia o catálogo
 
-1. Log in as admin (`administrador: "true"`).
-2. Navigate to product management from `/admin/home`.
-3. Create, edit, or delete products - each action maps to the corresponding `/produtos` endpoint with the Bearer token.
-4. All users can browse the public product list rendered from `GET /produtos`.
+1. Faça login como admin (`administrador: "true"`).
+2. Navegue até a gestão de produtos a partir de `/admin/home`.
+3. Crie, edite ou exclua produtos - cada ação corresponde ao endpoint `/produtos` com o token Bearer.
+4. Todos os usuários podem navegar na listagem pública de produtos renderizada a partir de `GET /produtos`.
 
 ---
 
-## Ordering context (Cart)
+## Contexto de Pedidos (Carrinho)
 
-### UI aggregate: Shopping cart
+### Agregado de UI: Carrinho de compras
 
-| Concept | Details |
+| Conceito | Detalhes |
 |---|---|
-| **Constraint** | One cart per user (API enforced) |
-| **Stock** | Reserved when cart is created via API |
-| **Checkout complete** | Cart deleted; stock stays reduced |
-| **Checkout cancel** | Cart deleted; stock restored |
+| **Restrição** | Um carrinho por usuário (aplicado pela API) |
+| **Estoque** | Reservado quando o carrinho é criado via API |
+| **Checkout concluído** | Carrinho excluído; estoque permanece reduzido |
+| **Checkout cancelado** | Carrinho excluído; estoque restaurado |
 
-### UI capabilities
+### Capacidades da UI
 
-| Action | UI | API call |
+| Ação | UI | Chamada à API |
 |---|---|---|
-| Add product to cart | Product list "add" action | `POST /carrinhos` |
-| View cart | Navigate to `/carrinho` | `GET /carrinhos/:id` (or list filter) |
-| Complete purchase | Checkout confirm | `DELETE /carrinhos/concluir-compra` |
-| Cancel purchase | Checkout cancel | `DELETE /carrinhos/cancelar-compra` |
+| Adicionar produto ao carrinho | Ação "adicionar" na listagem de produtos | `POST /carrinhos` |
+| Ver carrinho | Navegar para `/carrinho` | `GET /carrinhos/:id` (ou filtro de listagem) |
+| Concluir compra | Confirmar checkout | `DELETE /carrinhos/concluir-compra` |
+| Cancelar compra | Cancelar checkout | `DELETE /carrinhos/cancelar-compra` |
 
-**Create cart request (API)**
+**Requisição de criação de carrinho (API)**
 
 ```http
 POST /carrinhos HTTP/1.1
@@ -337,7 +337,7 @@ Content-Type: application/json
 }
 ```
 
-**Create cart response `201`**
+**Resposta de criação de carrinho `201`**
 
 ```json
 {
@@ -346,7 +346,7 @@ Content-Type: application/json
 }
 ```
 
-**Cart detail response (API)**
+**Resposta de detalhe do carrinho (API)**
 
 ```json
 {
@@ -364,20 +364,20 @@ Content-Type: application/json
 }
 ```
 
-### UI flow: Cart and checkout
+### Fluxo de UI: Carrinho e checkout
 
-1. From the product list, add one or more products to the cart.
-2. Open `/carrinho` to review items and quantities (`[data-testid='shopping-cart-product-quantity']`).
-3. **Complete purchase** - app calls `DELETE /carrinhos/concluir-compra`.
-4. **Cancel purchase** - app calls `DELETE /carrinhos/cancelar-compra` and stock is restored.
+1. Na listagem de produtos, adicione um ou mais produtos ao carrinho.
+2. Abra `/carrinho` para revisar itens e quantidades (`[data-testid='shopping-cart-product-quantity']`).
+3. **Concluir compra** - o app chama `DELETE /carrinhos/concluir-compra`.
+4. **Cancelar compra** - o app chama `DELETE /carrinhos/cancelar-compra` e o estoque é restaurado.
 
 ---
 
-## End-to-end user flows
+## Fluxos de usuário ponta a ponta
 
-These flows span the storefront UI and the ServeRest API.
+Estes fluxos abrangem a UI da vitrine e a API ServeRest.
 
-### End-to-end purchase
+### Compra ponta a ponta
 
 ```mermaid
 sequenceDiagram
@@ -415,62 +415,63 @@ sequenceDiagram
   end
 ```
 
-**Steps**
+**Passos**
 
-1. Visit `https://front.serverest.dev/` and register or log in.
-2. (Admin) Ensure products exist via product management or use seed catalog.
-3. Browse products and add items to the cart.
-4. Open `/carrinho` to review line items and total.
-5. Complete purchase or cancel - each action triggers the matching cart endpoint on the API.
+1. Visite `https://front.serverest.dev/` e cadastre-se ou faça login.
+2. (Admin) Garanta que existam produtos via gestão de produtos ou use o catálogo seed.
+3. Navegue nos produtos e adicione itens ao carrinho.
+4. Abra `/carrinho` para revisar itens e total.
+5. Conclua ou cancele a compra - cada ação dispara o endpoint de carrinho correspondente na API.
 
-### End-to-end admin onboarding
+### Onboarding admin ponta a ponta
 
-1. Register a user with `administrador: "true"` (UI registration or `POST /usuarios`).
-2. Log in - land on `/admin/home`.
-3. Create products via the admin product screens.
-4. Optionally register additional users via user management.
+1. Cadastre um usuário com `administrador: "true"` (cadastro na UI ou `POST /usuarios`).
+2. Faça login - vá para `/admin/home`.
+3. Crie produtos pelas telas admin de produtos.
+4. Opcionalmente, cadastre usuários adicionais via gestão de usuários.
 
-### End-to-end shopper (non-admin)
+### Comprador ponta a ponta (não admin)
 
-1. Register or log in with a standard user.
-2. Browse the product catalog.
-3. Add products to cart and proceed to `/carrinho`.
-4. Complete or cancel the purchase.
+1. Cadastre-se ou faça login com um usuário padrão.
+2. Navegue no catálogo de produtos.
+3. Adicione produtos ao carrinho e vá para `/carrinho`.
+4. Conclua ou cancele a compra.
 
 ---
 
-## UI-to-API mapping reference
+## Referência de mapeamento UI para API
 
-| UI domain | User action | Method | API path |
+| Domínio da UI | Ação do usuário | Método | Caminho da API |
 |---|---|---|---|
-| Authentication | Login | `POST` | `/login` |
-| User Management | Register | `POST` | `/usuarios` |
-| User Management | List / view | `GET` | `/usuarios`, `/usuarios/:id` |
-| User Management | Update | `PUT` | `/usuarios/:id` |
-| User Management | Delete | `DELETE` | `/usuarios/:id` |
-| Product Catalog | Browse | `GET` | `/produtos`, `/produtos/:id` |
-| Product Catalog | Create (admin) | `POST` | `/produtos` |
-| Product Catalog | Update (admin) | `PUT` | `/produtos/:id` |
-| Product Catalog | Delete (admin) | `DELETE` | `/produtos/:id` |
-| Ordering | Add to cart | `POST` | `/carrinhos` |
-| Ordering | View cart | `GET` | `/carrinhos/:id` |
-| Ordering | Complete purchase | `DELETE` | `/carrinhos/concluir-compra` |
-| Ordering | Cancel purchase | `DELETE` | `/carrinhos/cancelar-compra` |
+| Autenticação | Login | `POST` | `/login` |
+| Gestão de Usuários | Cadastrar | `POST` | `/usuarios` |
+| Gestão de Usuários | Listar / visualizar | `GET` | `/usuarios`, `/usuarios/:id` |
+| Gestão de Usuários | Atualizar | `PUT` | `/usuarios/:id` |
+| Gestão de Usuários | Excluir | `DELETE` | `/usuarios/:id` |
+| Catálogo de Produtos | Navegar | `GET` | `/produtos`, `/produtos/:id` |
+| Catálogo de Produtos | Criar (admin) | `POST` | `/produtos` |
+| Catálogo de Produtos | Atualizar (admin) | `PUT` | `/produtos/:id` |
+| Catálogo de Produtos | Excluir (admin) | `DELETE` | `/produtos/:id` |
+| Pedidos | Adicionar ao carrinho | `POST` | `/carrinhos` |
+| Pedidos | Ver carrinho | `GET` | `/carrinhos/:id` |
+| Pedidos | Concluir compra | `DELETE` | `/carrinhos/concluir-compra` |
+| Pedidos | Cancelar compra | `DELETE` | `/carrinhos/cancelar-compra` |
 
 ---
 
-## Quick start (UI)
+## Início rápido (UI)
 
-1. Open [https://front.serverest.dev](https://front.serverest.dev).
-2. Log in with seed admin: `fulano@qa.com` / `teste`.
-3. Confirm redirect to `/admin/home`.
-4. Browse products, add to cart, open `/carrinho`.
-5. Complete or cancel checkout.
+1. Abra [https://front.serverest.dev](https://front.serverest.dev).
+2. Faça login com o admin seed: `fulano@qa.com` / `teste`.
+3. Confirme o redirecionamento para `/admin/home`.
+4. Navegue nos produtos, adicione ao carrinho, abra `/carrinho`.
+5. Conclua ou cancele o checkout.
 
-For Cypress UI tests in this repo:
+Para testes de UI com Cypress neste repositório:
 
 ```bash
-pnpm exec cypress open   # or cypress run
+pnpm test:open    # interativo
+pnpm test:e2e     # headless
 ```
 
-Configure `baseUrl` in `cypress.config.js` and API URL in `cypress/support/config.js`. See [GUIDELINES.md](../GUIDELINES.md) for Page Object and spec conventions.
+Configure `baseUrl` em `cypress.config.js` e a URL da API em `cypress/support/config.js`. Consulte [GUIDELINES.md](../GUIDELINES.md) para convenções de Page Object e specs.

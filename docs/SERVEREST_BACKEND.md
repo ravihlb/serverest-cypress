@@ -1,19 +1,19 @@
-# ServeRest Backend - Domain Map (DDD)
+# ServeRest Backend - Mapa de Domínio (DDD)
 
-Introduction to the [ServeRest](https://github.com/ServeRest/ServeRest) REST API. Express.js application backed by NeDB (file-based JSON storage). Interactive docs live at `/` (Swagger UI).
+Introdução à API REST [ServeRest](https://github.com/ServeRest/ServeRest). Aplicação Express.js com NeDB (armazenamento JSON baseado em arquivos). A documentação interativa fica em `/` (Swagger UI).
 
-For the storefront UI and end-to-end flows, see [SERVEREST_FRONTEND.md](./SERVEREST_FRONTEND.md).
+Para a interface da loja e os fluxos end-to-end, consulte [SERVEREST_FRONTEND.md](./SERVEREST_FRONTEND.md).
 
-**Base URLs**
+**URLs base**
 
-| Environment | URL |
+| Ambiente | URL |
 |---|---|
 | Online | `https://serverest.dev` |
-| Local (default) | `http://localhost:3000` |
+| Local (padrão) | `http://localhost:3000` |
 
 ---
 
-## Context map
+## Mapa de contextos
 
 ```mermaid
 flowchart LR
@@ -49,24 +49,24 @@ flowchart LR
   Platform --> Ordering
 ```
 
-| Bounded context | Responsibility | Persistence |
+| Contexto delimitado | Responsabilidade | Persistência |
 |---|---|---|
-| **Platform** | API docs, version info, static assets | - |
-| **Identity & Access** | Login, JWT issuance and validation | Embedded in JWT payload |
-| **User Management** | User registration and CRUD | `src/data/usuarios.db` |
-| **Product Catalog** | Product CRUD and stock | `src/data/produtos.db` |
-| **Ordering** | Cart lifecycle, stock reservation | `src/data/carrinhos.db` |
+| **Platform** | Documentação da API, informações de versão, assets estáticos | - |
+| **Identity & Access** | Login, emissão e validação de JWT | Embutido no payload do JWT |
+| **User Management** | Registro e CRUD de usuários | `src/data/usuarios.db` |
+| **Product Catalog** | CRUD de produtos e estoque | `src/data/produtos.db` |
+| **Ordering** | Ciclo de vida do carrinho, reserva de estoque | `src/data/carrinhos.db` |
 
-**Layer mapping (codebase)**
+**Mapeamento de camadas (codebase)**
 
-| DDD layer | ServeRest location |
+| Camada DDD | Localização no ServeRest |
 |---|---|
 | Interface (API) | `src/routes/*`, `src/controllers/*` |
-| Application | Controllers orchestrate services |
-| Domain | Business rules in services + constants |
-| Infrastructure | NeDB datastores, JWT, middlewares |
+| Application | Controllers orquestram services |
+| Domain | Regras de negócio em services + constants |
+| Infrastructure | Datastores NeDB, JWT, middlewares |
 
-Route registration in `src/app.js`:
+Registro de rotas em `src/app.js`:
 
 ```159:162:ServeRest/src/app.js
 app.use('/login', require('./routes/login-route'))
@@ -77,11 +77,11 @@ app.use('/carrinhos', require('./routes/carrinhos-route'))
 
 ---
 
-## Cross-cutting concerns
+## Preocupações transversais
 
-### Authentication
+### Autenticação
 
-JWT signed with a fixed private key. Token payload contains `email` and `password` (plain text). Default expiry: **600 seconds**.
+JWT assinado com uma chave privada fixa. O payload do token contém `email` e `password` (texto puro). Expiração padrão: **600 segundos**.
 
 ```9:16:ServeRest/src/services/auth-service.js
 function createToken (emailSenha) {
@@ -93,55 +93,55 @@ function verifyToken (authorization) {
 }
 ```
 
-**Header format:** `Authorization: Bearer <token>`
+**Formato do header:** `Authorization: Bearer <token>`
 
-| Middleware | Used on | Rule |
+| Middleware | Usado em | Regra |
 |---|---|---|
-| `checkAdm` | `POST/PUT/DELETE /produtos` | Valid token + `administrador: "true"` |
-| `checkToken` | `POST /carrinhos`, cart checkout/cancel | Valid token only |
+| `checkAdm` | `POST/PUT/DELETE /produtos` | Token válido + `administrador: "true"` |
+| `checkToken` | `POST /carrinhos`, checkout/cancelamento de carrinho | Apenas token válido |
 
-### Authorization matrix
+### Matriz de autorização
 
-| Endpoint | Auth required | Admin required |
+| Endpoint | Autenticação necessária | Admin necessário |
 |---|---|---|
-| `POST /login` | No | No |
-| `/usuarios/*` | No | No |
-| `GET /produtos`, `GET /produtos/:id` | No | No |
-| `POST/PUT/DELETE /produtos` | Yes | Yes |
-| `GET /carrinhos`, `GET /carrinhos/:id` | No | No |
-| `POST /carrinhos` | Yes | No |
-| `DELETE /carrinhos/concluir-compra` | Yes | No |
-| `DELETE /carrinhos/cancelar-compra` | Yes | No |
+| `POST /login` | Não | Não |
+| `/usuarios/*` | Não | Não |
+| `GET /produtos`, `GET /produtos/:id` | Não | Não |
+| `POST/PUT/DELETE /produtos` | Sim | Sim |
+| `GET /carrinhos`, `GET /carrinhos/:id` | Não | Não |
+| `POST /carrinhos` | Sim | Não |
+| `DELETE /carrinhos/concluir-compra` | Sim | Não |
+| `DELETE /carrinhos/cancelar-compra` | Sim | Não |
 
 ### Query strings
 
-List endpoints accept filters as query params. Fields `nome`, `password`, and `descricao` use **case-insensitive regex** matching; other fields use exact match.
+Endpoints de listagem aceitam filtros como parâmetros de query. Os campos `nome`, `password` e `descricao` usam correspondência por **regex case-insensitive**; os demais campos usam correspondência exata.
 
-### Seed data (pre-loaded)
+### Dados iniciais (pré-carregados)
 
-| Entity | Example |
+| Entidade | Exemplo |
 |---|---|
-| Admin user | `fulano@qa.com` / `teste`, `_id`: `0uxuPY0cbmQhpEz1`, `administrador`: `"true"` |
-| Product | `Logitech MX Vertical`, `_id`: `BeeJh5lz3k6kSIzA`, `preco`: 470, `quantidade`: 381 |
+| Usuário admin | `fulano@qa.com` / `teste`, `_id`: `0uxuPY0cbmQhpEz1`, `administrador`: `"true"` |
+| Produto | `Logitech MX Vertical`, `_id`: `BeeJh5lz3k6kSIzA`, `preco`: 470, `quantidade`: 381 |
 
-Online data resets daily; local data resets on restart.
+Os dados online são resetados diariamente; os dados locais são resetados ao reiniciar.
 
 ---
 
-## Platform context
+## Contexto de plataforma
 
-Endpoints for documentation and metadata - no business logic.
+Endpoints para documentação e metadados - sem lógica de negócio.
 
-| Method | Path | Description |
+| Método | Caminho | Descrição |
 |---|---|---|
-| `GET` | `/` | Swagger UI (default lang `pt-BR`; `?lang=en\|es`) |
-| `GET` | `/swagger.json` | OpenAPI spec (`?lang=pt-BR\|en\|es`) |
-| `GET` | `/version` | App version |
-| `GET` | `/swagger-sw.js` | Service worker for docs |
-| `GET` | `/favicon.ico`, `/flags/*`, `/images/*` | Static assets |
-| `GET` | `/status` | CPU/memory/RPS monitor (**local only**) |
+| `GET` | `/` | Swagger UI (idioma padrão `pt-BR`; `?lang=en\|es`) |
+| `GET` | `/swagger.json` | Especificação OpenAPI (`?lang=pt-BR\|en\|es`) |
+| `GET` | `/version` | Versão da aplicação |
+| `GET` | `/swagger-sw.js` | Service worker para docs |
+| `GET` | `/favicon.ico`, `/flags/*`, `/images/*` | Assets estáticos |
+| `GET` | `/status` | Monitor de CPU/memória/RPS (**apenas local**) |
 
-**Example - version**
+**Exemplo - versão**
 
 ```http
 GET /version HTTP/1.1
@@ -154,27 +154,27 @@ Host: serverest.dev
 }
 ```
 
-Unsupported methods on any path return **405** with a message pointing to the docs.
+Métodos não suportados em qualquer caminho retornam **405** com uma mensagem apontando para a documentação.
 
 ---
 
-## Identity & Access context
+## Contexto de Identidade e Acesso
 
-### Aggregate: Session (via JWT)
+### Agregado: Sessão (via JWT)
 
-| Concept | Details |
+| Conceito | Detalhes |
 |---|---|
-| **Entity** | Authenticated session (stateless JWT) |
+| **Entity** | Sessão autenticada (JWT stateless) |
 | **Value objects** | `email`, `password` |
-| **Invariant** | Credentials must match an existing user |
+| **Invariant** | As credenciais devem corresponder a um usuário existente |
 
 ### API
 
 #### `POST /login`
 
-Authenticates a user and returns a Bearer token.
+Autentica um usuário e retorna um token Bearer.
 
-**Request**
+**Requisição**
 
 ```http
 POST /login HTTP/1.1
@@ -187,7 +187,7 @@ Content-Type: application/json
 }
 ```
 
-**Response `200`**
+**Resposta `200`**
 
 ```json
 {
@@ -196,7 +196,7 @@ Content-Type: application/json
 }
 ```
 
-**Response `401`**
+**Resposta `401`**
 
 ```json
 {
@@ -219,46 +219,46 @@ exports.post = async (req, res) => {
 }
 ```
 
-### API flow: Authenticate
+### Fluxo da API: Autenticar
 
-1. Register a user (`POST /usuarios`) or use seed credentials.
-2. `POST /login` with `email` and `password`.
-3. Store `authorization` from the response.
-4. Send it on protected routes: `Authorization: Bearer <token>`.
+1. Registre um usuário (`POST /usuarios`) ou use as credenciais iniciais.
+2. `POST /login` com `email` e `password`.
+3. Armazene `authorization` da resposta.
+4. Envie em rotas protegidas: `Authorization: Bearer <token>`.
 
 ---
 
-## User Management context
+## Contexto de Gestão de Usuários
 
-### Aggregate: User
+### Agregado: Usuário
 
-| Field | Type | Notes |
+| Campo | Tipo | Observações |
 |---|---|---|
-| `_id` | string (16 chars) | NeDB-generated |
-| `nome` | string | Required |
-| `email` | string | Unique, valid email |
-| `password` | string | Stored in plain text |
-| `administrador` | string | `"true"` or `"false"` - **not** JSON boolean |
+| `_id` | string (16 chars) | Gerado pelo NeDB |
+| `nome` | string | Obrigatório |
+| `email` | string | Único, e-mail válido |
+| `password` | string | Armazenado em texto puro |
+| `administrador` | string | `"true"` ou `"false"` - **não** é boolean JSON |
 
-**Invariants**
+**Invariantes**
 
-- Email must be unique.
-- Cannot delete a user who has an active cart.
-- `PUT` upserts: returns `201` if ID did not exist, `200` if updated.
+- O e-mail deve ser único.
+- Não é possível excluir um usuário que possui carrinho ativo.
+- `PUT` faz upsert: retorna `201` se o ID não existia, `200` se foi atualizado.
 
 ### API
 
-| Method | Path | Auth | Description |
+| Método | Caminho | Auth | Descrição |
 |---|---|---|---|
-| `GET` | `/usuarios` | No | List/filter users |
-| `GET` | `/usuarios/:id` | No | Get one user |
-| `POST` | `/usuarios` | No | Register user |
-| `PUT` | `/usuarios/:id` | No | Create or update by ID |
-| `DELETE` | `/usuarios/:id` | No | Delete user |
+| `GET` | `/usuarios` | Não | Listar/filtrar usuários |
+| `GET` | `/usuarios/:id` | Não | Obter um usuário |
+| `POST` | `/usuarios` | Não | Registrar usuário |
+| `PUT` | `/usuarios/:id` | Não | Criar ou atualizar por ID |
+| `DELETE` | `/usuarios/:id` | Não | Excluir usuário |
 
-#### `POST /usuarios` - Register
+#### `POST /usuarios` - Registrar
 
-**Request**
+**Requisição**
 
 ```json
 {
@@ -269,7 +269,7 @@ exports.post = async (req, res) => {
 }
 ```
 
-**Response `201`**
+**Resposta `201`**
 
 ```json
 {
@@ -278,7 +278,7 @@ exports.post = async (req, res) => {
 }
 ```
 
-**Response `400`** (duplicate email)
+**Resposta `400`** (e-mail duplicado)
 
 ```json
 {
@@ -286,15 +286,15 @@ exports.post = async (req, res) => {
 }
 ```
 
-#### `GET /usuarios` - List with filters
+#### `GET /usuarios` - Listar com filtros
 
-**Request**
+**Requisição**
 
 ```http
 GET /usuarios?email=fulano@qa.com&administrador=true HTTP/1.1
 ```
 
-**Response `200`**
+**Resposta `200`**
 
 ```json
 {
@@ -311,11 +311,11 @@ GET /usuarios?email=fulano@qa.com&administrador=true HTTP/1.1
 }
 ```
 
-#### `GET /usuarios/:id` - Get one
+#### `GET /usuarios/:id` - Obter um
 
-**Response `200`**: single user object (same shape as list item).
+**Resposta `200`**: objeto de usuário único (mesmo formato do item da lista).
 
-**Response `400`**
+**Resposta `400`**
 
 ```json
 {
@@ -323,13 +323,13 @@ GET /usuarios?email=fulano@qa.com&administrador=true HTTP/1.1
 }
 ```
 
-#### `PUT /usuarios/:id` - Update
+#### `PUT /usuarios/:id` - Atualizar
 
-Same body as `POST`. Returns `200` with `{ "message": "Registro alterado com sucesso" }` or `201` if the ID was created.
+Mesmo corpo do `POST`. Retorna `200` com `{ "message": "Registro alterado com sucesso" }` ou `201` se o ID foi criado.
 
 #### `DELETE /usuarios/:id`
 
-**Response `200`**
+**Resposta `200`**
 
 ```json
 {
@@ -337,7 +337,7 @@ Same body as `POST`. Returns `200` with `{ "message": "Registro alterado com suc
 }
 ```
 
-**Response `400`** (user has cart)
+**Resposta `400`** (usuário possui carrinho)
 
 ```json
 {
@@ -346,46 +346,46 @@ Same body as `POST`. Returns `200` with `{ "message": "Registro alterado com suc
 }
 ```
 
-### API flow: Register and manage users
+### Fluxo da API: Registrar e gerenciar usuários
 
-1. `POST /usuarios` to create a user.
-2. `GET /usuarios` or `GET /usuarios/:id` to inspect.
-3. `PUT /usuarios/:id` to update profile or admin flag.
-4. `DELETE /usuarios/:id` - fails if the user owns a cart.
+1. `POST /usuarios` para criar um usuário.
+2. `GET /usuarios` ou `GET /usuarios/:id` para inspecionar.
+3. `PUT /usuarios/:id` para atualizar perfil ou flag de admin.
+4. `DELETE /usuarios/:id` - falha se o usuário possui um carrinho.
 
 ---
 
-## Product Catalog context
+## Contexto de Catálogo de Produtos
 
-### Aggregate: Product
+### Agregado: Produto
 
-| Field | Type | Notes |
+| Campo | Tipo | Observações |
 |---|---|---|
-| `_id` | string (16 chars) | NeDB-generated |
-| `nome` | string | Unique after trim |
-| `preco` | integer | Positive |
-| `descricao` | string | Required |
-| `quantidade` | integer | Stock; >= 0 |
-| `imagem` | string | Optional |
+| `_id` | string (16 chars) | Gerado pelo NeDB |
+| `nome` | string | Único após trim |
+| `preco` | integer | Positivo |
+| `descricao` | string | Obrigatório |
+| `quantidade` | integer | Estoque; >= 0 |
+| `imagem` | string | Opcional |
 
-**Invariants**
+**Invariantes**
 
-- Product name must be unique (trimmed).
-- Mutations require admin token.
-- Cannot delete a product referenced in any cart.
-- Stock is decremented when added to a cart; restored on cart cancel.
+- O nome do produto deve ser único (após trim).
+- Mutações exigem token de admin.
+- Não é possível excluir um produto referenciado em qualquer carrinho.
+- O estoque é decrementado ao adicionar ao carrinho; restaurado ao cancelar o carrinho.
 
 ### API
 
-| Method | Path | Auth | Admin | Description |
+| Método | Caminho | Auth | Admin | Descrição |
 |---|---|---|---|---|
-| `GET` | `/produtos` | No | - | List/filter products |
-| `GET` | `/produtos/:id` | No | - | Get one product |
-| `POST` | `/produtos` | Yes | Yes | Create product |
-| `PUT` | `/produtos/:id` | Yes | Yes | Update or upsert |
-| `DELETE` | `/produtos/:id` | Yes | Yes | Delete product |
+| `GET` | `/produtos` | Não | - | Listar/filtrar produtos |
+| `GET` | `/produtos/:id` | Não | - | Obter um produto |
+| `POST` | `/produtos` | Sim | Sim | Criar produto |
+| `PUT` | `/produtos/:id` | Sim | Sim | Atualizar ou upsert |
+| `DELETE` | `/produtos/:id` | Sim | Sim | Excluir produto |
 
-Protected routes (`src/routes/produtos-route.js`):
+Rotas protegidas (`src/routes/produtos-route.js`):
 
 ```13:15:ServeRest/src/routes/produtos-route.js
 router.post('/', authentication.checkAdm, validateSchema(model.schemaPost), controller.post)
@@ -393,9 +393,9 @@ router.delete('/:id', authentication.checkAdm, validateSchema(model.schemaDelete
 router.put('/:id', authentication.checkAdm, validateSchema(model.schemaPut), controller.put)
 ```
 
-#### `GET /produtos` - List
+#### `GET /produtos` - Listar
 
-**Response `200`**
+**Resposta `200`**
 
 ```json
 {
@@ -412,9 +412,9 @@ router.put('/:id', authentication.checkAdm, validateSchema(model.schemaPut), con
 }
 ```
 
-#### `POST /produtos` - Create (admin)
+#### `POST /produtos` - Criar (admin)
 
-**Request**
+**Requisição**
 
 ```http
 POST /produtos HTTP/1.1
@@ -429,7 +429,7 @@ Content-Type: application/json
 }
 ```
 
-**Response `201`**
+**Resposta `201`**
 
 ```json
 {
@@ -438,7 +438,7 @@ Content-Type: application/json
 }
 ```
 
-**Response `403`** (non-admin token)
+**Resposta `403`** (token de não-admin)
 
 ```json
 {
@@ -446,9 +446,9 @@ Content-Type: application/json
 }
 ```
 
-#### `GET /produtos/:id` - Get one
+#### `GET /produtos/:id` - Obter um
 
-**Response `400`**
+**Resposta `400`**
 
 ```json
 {
@@ -458,7 +458,7 @@ Content-Type: application/json
 
 #### `DELETE /produtos/:id`
 
-**Response `400`** (product in cart)
+**Resposta `400`** (produto em carrinho)
 
 ```json
 {
@@ -467,38 +467,38 @@ Content-Type: application/json
 }
 ```
 
-### API flow: Admin manages catalog
+### Fluxo da API: Admin gerencia catálogo
 
-1. Register admin user (`administrador: "true"`) or use seed admin.
-2. `POST /login` - get Bearer token.
-3. `POST /produtos` to add items.
-4. `GET /produtos` (public) to browse.
-5. `PUT /produtos/:id` or `DELETE /produtos/:id` as needed.
+1. Registre usuário admin (`administrador: "true"`) ou use o admin inicial.
+2. `POST /login` - obtenha token Bearer.
+3. `POST /produtos` para adicionar itens.
+4. `GET /produtos` (público) para navegar.
+5. `PUT /produtos/:id` ou `DELETE /produtos/:id` conforme necessário.
 
 ---
 
-## Ordering context (Carrinhos)
+## Contexto de Pedidos (Carrinhos)
 
-### Aggregate: Cart
+### Agregado: Carrinho
 
-| Field | Type | Notes |
+| Campo | Tipo | Observações |
 |---|---|---|
-| `_id` | string | Cart ID |
-| `idUsuario` | string | Owner (from token) |
+| `_id` | string | ID do carrinho |
+| `idUsuario` | string | Proprietário (do token) |
 | `produtos` | array | `{ idProduto, quantidade, precoUnitario }` |
-| `precoTotal` | integer | Sum of line totals |
-| `quantidadeTotal` | integer | Sum of quantities |
+| `precoTotal` | integer | Soma dos totais das linhas |
+| `quantidadeTotal` | integer | Soma das quantidades |
 
-**Invariants**
+**Invariantes**
 
-- One cart per user.
-- No duplicate `idProduto` in the same cart.
-- Stock must be sufficient at cart creation.
-- Creating a cart **reserves** stock (decrements product `quantidade`).
-- **Cancel** (`DELETE /cancelar-compra`): deletes cart and **restores** stock.
-- **Complete** (`DELETE /concluir-compra`): deletes cart; stock stays deducted (purchase finalized).
+- Um carrinho por usuário.
+- Sem `idProduto` duplicado no mesmo carrinho.
+- O estoque deve ser suficiente na criação do carrinho.
+- Criar um carrinho **reserva** estoque (decrementa `quantidade` do produto).
+- **Cancelar** (`DELETE /cancelar-compra`): exclui o carrinho e **restaura** o estoque.
+- **Concluir** (`DELETE /concluir-compra`): exclui o carrinho; estoque permanece deduzido (compra finalizada).
 
-Cart creation logic:
+Lógica de criação de carrinho:
 
 ```20:43:ServeRest/src/controllers/carrinhos-controller.js
 exports.post = async (req, res) => {
@@ -514,19 +514,19 @@ exports.post = async (req, res) => {
 
 ### API
 
-| Method | Path | Auth | Description |
+| Método | Caminho | Auth | Descrição |
 |---|---|---|---|
-| `GET` | `/carrinhos` | No | List/filter carts |
-| `GET` | `/carrinhos/:id` | No | Get one cart |
-| `POST` | `/carrinhos` | Yes | Create cart (reserves stock) |
-| `DELETE` | `/carrinhos/concluir-compra` | Yes | Complete purchase |
-| `DELETE` | `/carrinhos/cancelar-compra` | Yes | Cancel cart (restore stock) |
+| `GET` | `/carrinhos` | Não | Listar/filtrar carrinhos |
+| `GET` | `/carrinhos/:id` | Não | Obter um carrinho |
+| `POST` | `/carrinhos` | Sim | Criar carrinho (reserva estoque) |
+| `DELETE` | `/carrinhos/concluir-compra` | Sim | Concluir compra |
+| `DELETE` | `/carrinhos/cancelar-compra` | Sim | Cancelar carrinho (restaura estoque) |
 
-> Route order matters: `concluir-compra` and `cancelar-compra` are registered before `/:id` to avoid param collision.
+> A ordem das rotas importa: `concluir-compra` e `cancelar-compra` são registradas antes de `/:id` para evitar colisão de parâmetros.
 
-#### `POST /carrinhos` - Create cart
+#### `POST /carrinhos` - Criar carrinho
 
-**Request**
+**Requisição**
 
 ```http
 POST /carrinhos HTTP/1.1
@@ -540,7 +540,7 @@ Content-Type: application/json
 }
 ```
 
-**Response `201`**
+**Resposta `201`**
 
 ```json
 {
@@ -549,7 +549,7 @@ Content-Type: application/json
 }
 ```
 
-**Response `400`** - duplicate product in payload
+**Resposta `400`** - produto duplicado no payload
 
 ```json
 {
@@ -558,7 +558,7 @@ Content-Type: application/json
 }
 ```
 
-**Response `400`** - insufficient stock
+**Resposta `400`** - estoque insuficiente
 
 ```json
 {
@@ -572,9 +572,9 @@ Content-Type: application/json
 }
 ```
 
-#### `GET /carrinhos/:id` - Get cart
+#### `GET /carrinhos/:id` - Obter carrinho
 
-**Response `200`**
+**Resposta `200`**
 
 ```json
 {
@@ -592,16 +592,16 @@ Content-Type: application/json
 }
 ```
 
-#### `DELETE /carrinhos/concluir-compra` - Complete purchase
+#### `DELETE /carrinhos/concluir-compra` - Concluir compra
 
-**Request**
+**Requisição**
 
 ```http
 DELETE /carrinhos/concluir-compra HTTP/1.1
 Authorization: Bearer <token>
 ```
 
-**Response `200`** (cart found)
+**Resposta `200`** (carrinho encontrado)
 
 ```json
 {
@@ -609,7 +609,7 @@ Authorization: Bearer <token>
 }
 ```
 
-**Response `200`** (no cart)
+**Resposta `200`** (sem carrinho)
 
 ```json
 {
@@ -617,11 +617,11 @@ Authorization: Bearer <token>
 }
 ```
 
-Stock is **not** restored - the purchase is considered final.
+O estoque **não** é restaurado - a compra é considerada finalizada.
 
-#### `DELETE /carrinhos/cancelar-compra` - Cancel cart
+#### `DELETE /carrinhos/cancelar-compra` - Cancelar carrinho
 
-**Response `200`** (cart found)
+**Resposta `200`** (carrinho encontrado)
 
 ```json
 {
@@ -629,22 +629,22 @@ Stock is **not** restored - the purchase is considered final.
 }
 ```
 
-Stock quantities are restored to pre-cart levels.
+As quantidades de estoque são restauradas aos níveis anteriores ao carrinho.
 
-### API flow: Browse carts (reporting)
+### Fluxo da API: Consultar carrinhos (relatórios)
 
-1. `GET /carrinhos` with optional filters: `_id`, `precoTotal`, `quantidadeTotal`, `idUsuario`.
-2. `GET /carrinhos/:id` for a specific cart snapshot.
+1. `GET /carrinhos` com filtros opcionais: `_id`, `precoTotal`, `quantidadeTotal`, `idUsuario`.
+2. `GET /carrinhos/:id` para um snapshot específico de carrinho.
 
-No authentication required for read operations.
+Nenhuma autenticação necessária para operações de leitura.
 
 ---
 
-## Complete endpoint reference
+## Referência completa de endpoints
 
-### Business API (16 operations)
+### API de negócio (16 operações)
 
-| # | Method | Path | Auth | Status codes |
+| # | Método | Caminho | Auth | Códigos de status |
 |---|---|---|---|---|
 | 1 | `POST` | `/login` | - | 200, 401, 400 |
 | 2 | `GET` | `/usuarios` | - | 200, 400 |
@@ -663,34 +663,34 @@ No authentication required for read operations.
 | 15 | `DELETE` | `/carrinhos/concluir-compra` | Token | 200, 401 |
 | 16 | `DELETE` | `/carrinhos/cancelar-compra` | Token | 200, 401 |
 
-### Platform API
+### API de plataforma
 
-| Method | Path | Description |
+| Método | Caminho | Descrição |
 |---|---|---|
 | `GET` | `/` | Swagger UI |
 | `GET` | `/swagger.json` | OpenAPI JSON |
-| `GET` | `/version` | Version payload |
-| `GET` | `/swagger-sw.js` | Docs service worker |
-| `GET` | `/status` | Local performance monitor |
+| `GET` | `/version` | Payload de versão |
+| `GET` | `/swagger-sw.js` | Service worker da documentação |
+| `GET` | `/status` | Monitor de performance local |
 
 ---
 
-## Common error responses
+## Respostas de erro comuns
 
-| HTTP | Message | When |
+| HTTP | Mensagem | Quando |
 |---|---|---|
-| 400 | Validation errors (per-field, Portuguese) | Schema mismatch |
-| 401 | `Token de acesso ausente, inválido, expirado ou usuário do token não existe mais` | Missing/invalid Bearer |
-| 403 | `Rota exclusiva para administradores` | Non-admin on product mutations |
-| 405 | Method not allowed message | Unsupported verb/path combo |
-| 408 | `Timeout da requisição atingido` | Request timeout |
-| 413 | `Payload too large` | Body too large |
+| 400 | Erros de validação (por campo, em português) | Incompatibilidade de schema |
+| 401 | `Token de acesso ausente, inválido, expirado ou usuário do token não existe mais` | Bearer ausente/inválido |
+| 403 | `Rota exclusiva para administradores` | Não-admin em mutações de produto |
+| 405 | Mensagem de método não permitido | Combinação verbo/caminho não suportada |
+| 408 | `Timeout da requisição atingido` | Timeout da requisição |
+| 413 | `Payload too large` | Corpo muito grande |
 
-Domain messages live in `src/utils/constants.js` (e.g. `EMAIL_ALREADY_USED`, `INSUFFICIENT_STOCK`, `LIMIT_JUST_ONE_CART`).
+Mensagens de domínio estão em `src/utils/constants.js` (ex.: `EMAIL_ALREADY_USED`, `INSUFFICIENT_STOCK`, `LIMIT_JUST_ONE_CART`).
 
 ---
 
-## Quick start (API only)
+## Início rápido (apenas API)
 
 ```bash
 # 1. Start locally
@@ -716,7 +716,7 @@ curl -X POST http://localhost:3000/carrinhos \
 
 ---
 
-## Source layout (ServeRest)
+## Estrutura de código (ServeRest)
 
 ```
 ServeRest/src/
@@ -730,4 +730,4 @@ ServeRest/src/
 └── swagger/               # Localized Swagger UI assets
 ```
 
-For interactive exploration, use Swagger UI at `/` or the OpenAPI file at `/swagger.json`.
+Para exploração interativa, use o Swagger UI em `/` ou o arquivo OpenAPI em `/swagger.json`.

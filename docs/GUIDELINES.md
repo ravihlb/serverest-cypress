@@ -1,93 +1,93 @@
-# E2E & API Test Guidelines
+# Diretrizes de Testes E2E e API
 
-Derived from the Page Object Model, API client, and data-module patterns used in this project. Targets the [ServeRest](https://serverest.dev) storefront (`front.serverest.dev`) for UI tests and the ServeRest API (`serverest.dev`) for API tests.
+Derivado dos padrões de Page Object Model, cliente de API e módulos de dados usados neste projeto. Direcionado ao storefront [ServeRest](https://serverest.dev) (`front.serverest.dev`) para testes de UI e à API ServeRest (`serverest.dev`) para testes de API.
 
-## Application documentation
+## Documentação da aplicação
 
-Before implementing API clients, page objects, or tests, read the ServeRest domain map under [`docs/`](docs/):
+Antes de implementar clientes de API, page objects ou testes, leia o mapa de domínio do ServeRest em [`docs/`](docs/):
 
-| Document | Use when |
+| Documento | Use quando |
 |---|---|
-| [docs/SERVEREST_DDD_MAP.md](docs/SERVEREST_DDD_MAP.md) | Entry point - links to backend and frontend docs |
-| [docs/SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md) | API clients and API specs - endpoints, auth, request/response shapes, domain rules |
-| [docs/SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md) | Page objects and E2E specs - UI routes, `data-testid` selectors, UI-to-API mapping, end-to-end flows |
+| [docs/SERVEREST_DDD_MAP.md](docs/SERVEREST_DDD_MAP.md) | Ponto de entrada - links para a documentação de backend e frontend |
+| [docs/SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md) | Clientes de API e specs de API - endpoints, autenticação, formatos de request/response, regras de domínio |
+| [docs/SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md) | Page objects e specs E2E - rotas de UI, seletores `data-testid`, mapeamento UI-para-API, fluxos end-to-end |
 
-- **API clients** (`cypress/api/`) - follow [SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md) for routes, payloads, headers, and status codes.
-- **Page objects** (`cypress/pages/`) - follow [SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md) for screens, selectors, and navigation paths.
-- **Tests** (`cypress/tests/`) - use both docs; E2E flows and user journeys live in [SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md); API-only flows and fixtures align with [SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md).
+- **Clientes de API** (`cypress/api/`) - siga [SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md) para rotas, payloads, headers e códigos de status.
+- **Page objects** (`cypress/pages/`) - siga [SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md) para telas, seletores e caminhos de navegação.
+- **Testes** (`cypress/tests/`) - use ambos os documentos; fluxos E2E e jornadas do usuário estão em [SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md); fluxos exclusivos de API e fixtures seguem [SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md).
 
-## File layout
+## Estrutura de arquivos
 
 ```
 cypress/
-├── api/                  # API client modules (wrap cy.request; no spec files)
-├── pages/                # Page Object Model modules (UI only)
+├── api/                  # Modulos cliente de API (encapsulam cy.request; sem specs)
+├── pages/                # Modulos Page Object Model (somente UI)
 ├── tests/
-│   ├── e2e/              # UI spec files (*.cy.js)
-│   └── api/              # API spec files (*.cy.js)
-├── fixtures/             # Static JSON fixtures (when file-based data is needed)
+│   ├── e2e/              # Specs de UI (*.cy.js)
+│   └── api/              # Specs de API (*.cy.js)
+├── fixtures/             # Fixtures JSON estaticas (quando dados em arquivo forem necessarios)
 ├── support/
-│   ├── config.js         # Support file + API base URL (supportFile in cypress.config.js)
-│   ├── data/             # Shared test data (credentials, payloads)
-│   ├── helpers/          # Assertion helpers (no page object or API client classes)
-│   └── commands.js       # Custom Cypress commands (e.g. cy.session wrappers)
+│   ├── config.js         # Arquivo de support + URL base da API (supportFile em cypress.config.js)
+│   ├── data/             # Dados de teste compartilhados (credenciais, payloads)
+│   ├── helpers/          # Helpers de assercao (sem classes de POM ou cliente de API)
+│   └── commands.js       # Comandos customizados do Cypress (ex.: wrappers cy.session)
 └── …
 cypress.config.js
-docs/                     # ServeRest domain map (read before implementing clients, POMs, tests)
-├── SERVEREST_DDD_MAP.md  # Index
-├── SERVEREST_BACKEND.md  # API reference
-└── SERVEREST_FRONTEND.md # Storefront and E2E flows
+docs/                     # Mapa de dominio ServeRest (leia antes de implementar clientes, POMs, testes)
+├── SERVEREST_DDD_MAP.md  # Indice
+├── SERVEREST_BACKEND.md  # Referencia da API
+└── SERVEREST_FRONTEND.md # Loja e fluxos E2E
 GUIDELINES.md
 ```
 
-- UI spec files live in `cypress/tests/e2e/` and use the `*.cy.js` suffix.
-- API spec files live in `cypress/tests/api/` and use the `*.cy.js` suffix.
-- Page objects live in `cypress/pages/` and export a default class or object with selectors and action methods.
-  - Each POM exposes an `elements` map of getters (and parameterized methods) that return Cypress chains via `cy.getByTestId()` or `cy.contains()` when no `data-testid` exists (e.g. `page.elements.emailInput.type(email)`).
-- API clients live in `cypress/api/` and export classes or objects that perform `cy.request()` calls and return Cypress chains - no `expect()` inside clients.
-- Reusable values (emails, passwords, product payloads) live in `cypress/support/data/`.
-- API base URL and shared config live in `cypress/support/config.js`.
-- Shared authentication or cross-cutting setup belongs in `cypress/support/commands.js`.
+- Arquivos de spec de UI ficam em `cypress/tests/e2e/` e usam o sufixo `*.cy.js`.
+- Arquivos de spec de API ficam em `cypress/tests/api/` e usam o sufixo `*.cy.js`.
+- Page objects ficam em `cypress/pages/` e exportam uma classe ou objeto padrão com seletores e métodos de ação.
+  - Cada POM expõe um mapa `elements` de getters (e métodos parametrizados) que retornam chains do Cypress via `cy.getByTestId()` ou `cy.contains()` quando não existe `data-testid` (ex.: `page.elements.emailInput.type(email)`).
+- Clientes de API ficam em `cypress/api/` e exportam classes ou objetos que executam chamadas `cy.request()` e retornam chains do Cypress - sem `expect()` dentro dos clientes.
+- Valores reutilizáveis (emails, senhas, payloads de produto) ficam em `cypress/support/data/`.
+- URL base da API e configuração compartilhada ficam em `cypress/support/config.js`.
+- Autenticação compartilhada ou setup transversal pertence a `cypress/support/commands.js`.
 
-Configure Cypress to pick up specs under `cypress/tests/` (e.g. `specPattern: "cypress/tests/**/*.cy.js"` in `cypress.config.js`).
+Configure o Cypress para encontrar specs em `cypress/tests/` (ex.: `specPattern: "cypress/tests/**/*.cy.js"` em `cypress.config.js`).
 
-## Configuration
+## Configuração
 
-| Setting | Location | Value |
+| Configuração | Local | Valor |
 |---|---|---|
 | UI `baseUrl` | `cypress.config.js` → `e2e.baseUrl` | `https://front.serverest.dev` |
 | Support file | `cypress.config.js` → `e2e.supportFile` | `cypress/support/config.js` |
-| API base URL | `cypress/support/config.js` (or env) | `https://serverest.dev` |
+| API base URL | `cypress/support/config.js` (ou env) | `https://serverest.dev` |
 
-Use relative paths in `cy.visit()` (e.g. `"/"`) - `baseUrl` is set in `cypress.config.js`. API clients read the base URL from `cypress/support/config.js` or `Cypress.env('apiUrl')`.
+Use caminhos relativos em `cy.visit()` (ex.: `"/"`) - `baseUrl` é definido em `cypress.config.js`. Clientes de API leem a URL base de `cypress/support/config.js` ou `Cypress.env('apiUrl')`.
 
 ## Imports
 
-Order imports in four groups:
+Ordene os imports em quatro grupos:
 
-1. **Cypress globals** - no import needed; `describe`, `it`, `beforeEach`, `cy`, and `expect` are available globally in spec files.
+1. **Globais do Cypress** - nenhum import necessário; `describe`, `it`, `beforeEach`, `cy` e `expect` estão disponíveis globalmente nos arquivos de spec.
 
-2. **Page objects** - default imports from `../../pages/` (adjust depth per folder):
+2. **Page objects** - imports padrão de `../../pages/` (ajuste a profundidade conforme a pasta):
 
    ```js
    import LoginPage from "../../pages/LoginPage";
    import ProductsPage from "../../pages/ProductsPage";
    ```
 
-3. **API clients** - default imports from `../../api/` in API specs:
+3. **Clientes de API** - imports padrão de `../../api/` em specs de API:
 
    ```js
    import LoginApi from "../../api/LoginApi";
    import ProductsApi from "../../api/ProductsApi";
    ```
 
-4. **Assertion helpers** - named imports from `../../support/helpers/`:
+4. **Helpers de asserção** - imports nomeados de `../../support/helpers/`:
 
    ```js
    import { verifyCartSummary } from "../../support/helpers/cart-helper";
    ```
 
-5. **Test data & config** - named imports from `../../support/data/` and `../../support/config.js`:
+5. **Dados de teste e config** - imports nomeados de `../../support/data/` e `../../support/config.js`:
 
    ```js
    import { API_BASE_URL } from "../../support/config";
@@ -95,17 +95,17 @@ Order imports in four groups:
    import { buildProductPayload } from "../../support/data/products";
    ```
 
-Support files (`cypress/support/commands.js`) and API clients may import from `./config.js` and `./data/` using the same conventions.
+Arquivos de support (`cypress/support/commands.js`) e clientes de API podem importar de `./config.js` e `./data/` usando as mesmas convenções.
 
-## Page object elements
+## Elementos do page object
 
-Consult [docs/SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md) for UI routes, screen inventory, and `data-testid` selectors before adding or changing a page object.
+Consulte [docs/SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md) para rotas de UI, inventário de telas e seletores `data-testid` antes de adicionar ou alterar um page object.
 
-Static entries in a page object's `elements` map must be **getters** that return Cypress chains via `cy.getByTestId()`. Parameterized entries (e.g. table rows, scoped buttons) must be **methods** that return Cypress chains. Never store raw selector strings in `elements`.
+Entradas estáticas no mapa `elements` de um page object devem ser **getters** que retornam chains do Cypress via `cy.getByTestId()`. Entradas parametrizadas (ex.: linhas de tabela, botões com escopo) devem ser **métodos** que retornam chains do Cypress. Nunca armazene strings de seletor brutas em `elements`.
 
-**All DOM queries belong in `elements`.** Action methods (e.g. `login`, `deleteUser`, `register`) must never call `cy.get()` or `cy.getByTestId()` directly — only `this.elements.*`. Use `cy.contains()` inside `elements` methods when the frontend has no `data-testid` (e.g. delete buttons labeled "Excluir").
+**Todas as consultas ao DOM pertencem a `elements`.** Métodos de ação (ex.: `login`, `deleteUser`, `register`) nunca devem chamar `cy.get()` ou `cy.getByTestId()` diretamente - apenas `this.elements.*`. Use `cy.contains()` dentro de métodos de `elements` quando o frontend não tiver `data-testid` (ex.: botões de exclusão com o rótulo "Excluir").
 
-The custom command `cy.getByTestId(testId)` is defined in `cypress/support/commands.js` and queries `[data-testid='…']`. Spec files must not call `cy.get()` or `cy.getByTestId()` either — use page object `elements` instead.
+O comando customizado `cy.getByTestId(testId)` é definido em `cypress/support/commands.js` e consulta `[data-testid='…']`. Arquivos de spec também não devem chamar `cy.get()` ou `cy.getByTestId()` - use os `elements` do page object.
 
 ```js
 // cypress/pages/LoginPage.js
@@ -130,9 +130,9 @@ export default class LoginPage {
 }
 ```
 
-Use `page.elements.fieldName` (no parentheses) for static getters inside page object methods. For parameterized elements, call `page.elements.rowName(value)`. In specs, chain assertions directly on the returned Cypress chain (e.g. `loginPage.elements.emailInput.should('be.visible')`).
+Use `page.elements.fieldName` (sem parênteses) para getters estáticos dentro de métodos do page object. Para elementos parametrizados, chame `page.elements.rowName(value)`. Nos specs, encadeie asserções diretamente na chain do Cypress retornada (ex.: `loginPage.elements.emailInput.should('be.visible')`).
 
-For delete flows that scope to a table row:
+Para fluxos de exclusão com escopo em uma linha de tabela:
 
 ```js
 elements = {
@@ -150,9 +150,9 @@ deleteUser(email) {
 }
 ```
 
-## Describe / setup / test structure
+## Estrutura de describe / setup / teste
 
-When a spec file contains **multiple tests** that share preconditions, use `beforeEach`:
+Quando um arquivo de spec contém **vários testes** que compartilham pré-condições, use `beforeEach`:
 
 ```js
 describe("E2E - Carrinho", () => {
@@ -166,7 +166,7 @@ describe("E2E - Carrinho", () => {
 });
 ```
 
-When a spec file contains a **single test**, do not add a `beforeEach` block - keep setup in the main test body:
+Quando um arquivo de spec contém um **único teste**, não adicione um bloco `beforeEach` - mantenha o setup no corpo principal do teste:
 
 ```js
 describe("E2E - Autenticação", () => {
@@ -179,17 +179,17 @@ describe("E2E - Autenticação", () => {
 });
 ```
 
-| Convention | Example |
+| Convenção | Exemplo |
 |---|---|
-| Describe block name (E2E) | `"E2E - {Test title}"` (e.g. `"E2E - Autenticação"`, `"E2E - Produtos (Cadastrar negativo)"`) |
-| `beforeEach` | Only when multiple tests share setup |
-| Test name (`it`) | Short, feature-oriented (e.g. `"adiciona produto ao carrinho"`) |
+| Nome do bloco describe (E2E) | `"E2E - {Título do teste}"` (ex.: `"E2E - Autenticação"`, `"E2E - Produtos (Cadastrar negativo)"`) |
+| `beforeEach` | Apenas quando vários testes compartilham setup |
+| Nome do teste (`it`) | Curto, orientado à funcionalidade (ex.: `"adiciona produto ao carrinho"`) |
 
-### beforeEach - authentication setup
+### beforeEach - setup de autenticação
 
-When a flow requires a logged-in user and the spec has **multiple tests**, centralize login in `beforeEach`. For a single-test spec, perform login at the start of the test body instead.
+Quando um fluxo exige um usuário autenticado e o spec tem **vários testes**, centralize o login em `beforeEach`. Para um spec com um único teste, faça o login no início do corpo do teste.
 
-**UI login:**
+**Login via UI:**
 
 ```js
 beforeEach(() => {
@@ -202,7 +202,7 @@ beforeEach(() => {
 });
 ```
 
-**API login** (store token for subsequent requests):
+**Login via API** (armazene o token para requests subsequentes):
 
 ```js
 beforeEach(() => {
@@ -214,22 +214,22 @@ beforeEach(() => {
 });
 ```
 
-- Use relative paths in `cy.visit()` - `baseUrl` points at the ServeRest frontend.
-- Use credentials and payload builders from `cypress/support/data/`.
-- Confirm navigation with `cy.url().should("include", "…")`.
-- Prefer `cy.session()` in custom commands when the same user is reused across specs.
+- Use caminhos relativos em `cy.visit()` - `baseUrl` aponta para o frontend do ServeRest.
+- Use credenciais e builders de payload de `cypress/support/data/`.
+- Confirme a navegação com `cy.url().should("include", "…")`.
+- Prefira `cy.session()` em comandos customizados quando o mesmo usuário for reutilizado entre specs.
 
 ## Arrange-Act-Assert
 
-Every test in `cypress/tests/` must follow the **Arrange-Act-Assert** (AAA) pattern:
+Todo teste em `cypress/tests/` deve seguir o padrão **Arrange-Act-Assert** (AAA):
 
-1. **Arrange** - set up preconditions: test data, page/API client instances, navigation, authentication, and any aliases.
-2. **Act** - perform the behavior under test: user actions via page objects or API calls via clients.
-3. **Assert** - verify outcomes: UI state, navigation, response status, and response body.
+1. **Arrange** - configure as pré-condições: dados de teste, instâncias de page object/cliente de API, navegação, autenticação e quaisquer aliases.
+2. **Act** - execute o comportamento sob teste: ações do usuário via page objects ou chamadas de API via clientes.
+3. **Assert** - verifique os resultados: estado da UI, navegação, status da response e body da response.
 
-Separate the three phases with blank lines. Do not use `// Arrange`, `// Act`, or `// Assert` comments — phase boundaries should be clear from structure and spacing alone.
+Separe as três fases com linhas em branco. Não use comentários `// Arrange`, `// Act` ou `// Assert` - os limites das fases devem ficar claros apenas pela estrutura e espaçamento.
 
-**E2E example:**
+**Exemplo E2E:**
 
 ```js
 it("adiciona produto ao carrinho", () => {
@@ -250,7 +250,7 @@ it("adiciona produto ao carrinho", () => {
 });
 ```
 
-**API example:**
+**Exemplo de API:**
 
 ```js
 describe("API - Produtos - Cadastrar", () => {
@@ -274,18 +274,18 @@ describe("API - Produtos - Cadastrar", () => {
 });
 ```
 
-- Do not mix actions and assertions in the same block without a clear phase boundary.
-- Shared Arrange steps for multiple tests belong in `beforeEach`; each `it` still ends with Act and Assert in the test body.
-- Page objects and API clients handle Act steps; helpers and `expect()` calls belong in Assert.
+- Não misture ações e asserções no mesmo bloco sem um limite de fase claro.
+- Passos compartilhados de Arrange para vários testes pertencem a `beforeEach`; cada `it` ainda termina com Act e Assert no corpo do teste.
+- Page objects e clientes de API executam os passos de Act; helpers e chamadas `expect()` pertencem ao Assert.
 
-## Test body patterns
+## Padrões do corpo do teste
 
-### Instantiate page objects or API clients at the top
+### Instancie page objects ou clientes de API no topo
 
-Create one instance per page or client used in the flow before any actions. For specs with multiple tests that share the same pages, declare POM instances at the `describe` level (they do not require Cypress commands). Keep `cy.*` calls inside `beforeEach` or `it` blocks only.
+Crie uma instância por page ou cliente usado no fluxo antes de qualquer ação. Para specs com vários testes que compartilham as mesmas pages, declare instâncias de POM no nível do `describe` (elas não exigem comandos do Cypress). Mantenha chamadas `cy.*` apenas dentro de blocos `beforeEach` ou `it`.
 
 ```js
-// E2E spec — shared POMs at describe level
+// E2E spec - POMs compartilhados no nivel describe
 describe("E2E - Produtos (Cadastrar negativo)", () => {
   const loginPage = new LoginPage();
   const registerProductPage = new RegisterProductPage();
@@ -304,16 +304,16 @@ describe("E2E - Produtos (Cadastrar negativo)", () => {
 ```
 
 ```js
-// API spec — clients and response message constants at describe level
+// API spec - clientes e constantes de mensagem de resposta no nivel describe
 const loginApi = new LoginApi();
 const productsApi = new ProductsApi();
 
 const createProductResponseSuccess = "Cadastro realizado com sucesso";
 ```
 
-### Drive the flow through page objects or API clients
+### Conduza o fluxo via page objects ou clientes de API
 
-UI tests orchestrate user flows by calling page-object methods - not raw `cy.get()` calls in the spec:
+Testes de UI orquestram fluxos do usuário chamando métodos de page object - não chamadas brutas de `cy.get()` no spec:
 
 ```js
 productsPage.openProductList();
@@ -323,7 +323,7 @@ cartPage.proceedToCheckout();
 verifyCartSummary(productName, expectedTotal);
 ```
 
-API tests call client methods - not raw `cy.request()` in the spec:
+Testes de API chamam métodos de cliente - não `cy.request()` bruto no spec:
 
 ```js
 productsApi.create(token, buildProductPayload({ nome: "Produto Teste" })).then((response) => {
@@ -332,11 +332,11 @@ productsApi.create(token, buildProductPayload({ nome: "Produto Teste" })).then((
 });
 ```
 
-### Use centralized test data
+### Use dados de teste centralizados
 
-- User credentials and registration payloads: constants or builders from `cypress/support/data/users.js`.
-- Product payloads: builders from `cypress/support/data/products.js`.
-- API URLs and shared headers: `cypress/support/config.js`.
+- Credenciais de usuário e payloads de cadastro: constantes ou builders de `cypress/support/data/users.js`.
+- Payloads de produto: builders de `cypress/support/data/products.js`.
+- URLs de API e headers compartilhados: `cypress/support/config.js`.
 
 ```js
 const productPayload = buildProductPayload({
@@ -347,9 +347,9 @@ const productPayload = buildProductPayload({
 });
 ```
 
-### Repeat actions with `for…of`
+### Repita ações com `for…of`
 
-When the same action applies to multiple items, iterate over an array:
+Quando a mesma ação se aplica a vários itens, itere sobre um array:
 
 ```js
 for (const productName of productsToAdd) {
@@ -357,11 +357,11 @@ for (const productName of productsToAdd) {
 }
 ```
 
-## API client patterns
+## Padrões de cliente de API
 
-API clients live under `cypress/api/` and encapsulate `cy.request()` against the ServeRest API. Consult [docs/SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md) for every endpoint, auth rule, and example payload before adding or changing a client.
+Clientes de API ficam em `cypress/api/` e encapsulam `cy.request()` contra a API ServeRest. Consulte [docs/SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md) para cada endpoint, regra de autenticação e payload de exemplo antes de adicionar ou alterar um cliente.
 
-### Structure
+### Estrutura
 
 ```js
 // cypress/api/LoginApi.js
@@ -396,21 +396,21 @@ describe("POST /login", () => {
 });
 ```
 
-### Conventions
+### Convenções
 
-- One client per resource or route group when practical (e.g. `LoginApi.js`, `ProductsApi.js`).
-- Clients return Cypress chains from `cy.request()`; specs (or helpers) perform assertions.
-- Declare API response message strings as constants immediately after the API client declarations in each spec, separated by a blank line. Reference those constants in `expect(response.body.message)` assertions.
-- Create test users/products via client `POST` methods in the test or `beforeEach`, and clean up with `DELETE` when the shared environment requires it.
-- Reuse custom commands in `support/commands.js` for session/token caching instead of duplicating login boilerplate across specs.
+- Um cliente por recurso ou grupo de rotas quando fizer sentido (ex.: `LoginApi.js`, `ProductsApi.js`).
+- Clientes retornam chains do Cypress de `cy.request()`; specs (ou helpers) executam as asserções.
+- Declare strings de mensagem de response da API como constantes imediatamente após as declarações de clientes de API em cada spec, separadas por uma linha em branco. Referencie essas constantes em asserções `expect(response.body.message)`.
+- Crie usuários/produtos de teste via métodos `POST` do cliente no teste ou em `beforeEach`, e faça cleanup com `DELETE` quando o ambiente compartilhado exigir.
+- Reutilize comandos customizados em `support/commands.js` para cache de sessão/token em vez de duplicar boilerplate de login entre specs.
 
-## Page objects vs assertion helpers
+## Page objects vs helpers de asserção
 
-A page object should **never** call `expect()` or chain `.should()` for test assertions. Page objects expose selectors and user actions only - clicks, typing, navigation, and reads that return Cypress chains.
+Um page object **nunca** deve chamar `expect()` ou encadear `.should()` para asserções de teste. Page objects expõem apenas seletores e ações do usuário - cliques, digitação, navegação e leituras que retornam chains do Cypress.
 
-An API client should **never** call `expect()` - it performs requests and returns response chains only.
+Um cliente de API **nunca** deve chamar `expect()` - ele executa requests e retorna apenas chains de response.
 
-Assertion logic (functions such as `verifyCartSummary`) belongs in helper files under `cypress/support/helpers/`. Helpers perform the `.should()` / `expect()` calls. Specs import and call helpers directly; do not add verify/assert methods to page object or API client classes.
+Lógica de asserção (funções como `verifyCartSummary`) pertence a arquivos helper em `cypress/support/helpers/`. Helpers executam as chamadas `.should()` / `expect()`. Specs importam e chamam helpers diretamente; não adicione métodos verify/assert a classes de page object ou cliente de API.
 
 ```js
 // cypress/support/helpers/cart-helper.js
@@ -426,33 +426,33 @@ cartPage.proceedToCheckout();
 verifyCartSummary(productName, expectedTotal);
 ```
 
-## Assertions
+## Asserções
 
-### Element visibility via page object elements
+### Visibilidade de elemento via elements do page object
 
-When a one-off assertion is enough, chain directly on the element getter in the spec:
+Quando uma asserção pontual for suficiente, encadeie diretamente no getter do elemento no spec:
 
 ```js
 checkoutPage.elements.successMessage.should("be.visible");
 ```
 
-For reusable or multi-step verification, use a helper under `cypress/support/helpers/` instead of adding methods to the page object.
+Para verificação reutilizável ou em vários passos, use um helper em `cypress/support/helpers/` em vez de adicionar métodos ao page object.
 
-### Navigation
+### Navegação
 
-Combine URL checks after navigation actions:
+Combine verificações de URL após ações de navegação:
 
 ```js
 cartPage.openCart();
 cy.url().should("include", "/carrinho");
 ```
 
-- Use `cy.url().should("include", "…")` for post-navigation verification.
-- Avoid hard-coding the full origin - rely on `baseUrl` for UI routes.
+- Use `cy.url().should("include", "…")` para verificação pós-navegação.
+- Evite codificar a origem completa - confie em `baseUrl` para rotas de UI.
 
-### API responses
+### Responses de API
 
-Assert in the spec (or a helper) after calling an API client:
+Faça asserções no spec (ou em um helper) após chamar um cliente de API:
 
 ```js
 loginApi.login(email, password).then((response) => {
@@ -461,59 +461,59 @@ loginApi.login(email, password).then((response) => {
 });
 ```
 
-## Formatting
+## Formatação
 
-Project-wide rules come from [`biome.json`](biome.json):
+Regras do projeto vêm de [`biome.json`](biome.json):
 
-| Setting | Value |
+| Configuração | Valor |
 |---|---|
-| Indentation | 2 spaces |
-| Line endings | LF |
-| Final newline | Required |
-| Quotes | Double |
-| Trailing commas | All (multi-line structures) |
-| Semicolons | Always |
+| Indentação | 2 espaços |
+| Finais de linha | LF |
+| Newline final | Obrigatório |
+| Aspas | Duplas |
+| Vírgulas finais | Todas (estruturas multilinha) |
+| Ponto e vírgula | Sempre |
 
-Biome applies the JavaScript formatter options above. Run from the project root:
+O Biome aplica as opções de formatador JavaScript acima. Execute na raiz do projeto:
 
 ```bash
 pnpm exec biome check --write .
 pnpm exec biome format --write .
 ```
 
-Observed in spec files:
+Observado nos arquivos de spec:
 
-- Blank line between Arrange, Act, and Assert phases (see [Arrange-Act-Assert](#arrange-act-assert)).
-- Match the indentation and quote style of existing pages and API clients.
+- Linha em branco entre as fases Arrange, Act e Assert (veja [Arrange-Act-Assert](#arrange-act-assert)).
+- Siga a indentação e o estilo de aspas das pages e clientes de API existentes.
 
-## Relationship to test plans
+## Relação com planos de teste
 
-User-flow plans (when present under `plans/user-flows/` or equivalent challenge docs) describe prerequisites, datasets, and step-by-step actions. Spec files should mirror those steps: same payloads, same navigation sequence, same success criteria.
+Planos de fluxo de usuário (quando presentes em `plans/user-flows/` ou em documentação equivalente do desafio) descrevem pré-requisitos, datasets e ações passo a passo. Arquivos de spec devem espelhar esses passos: mesmos payloads, mesma sequência de navegação, mesmos critérios de sucesso.
 
-ServeRest domains to cover:
+Domínios do ServeRest a cobrir:
 
-| Domain | UI (`tests/e2e/`) | API (`tests/api/`) |
+| Domínio | UI (`tests/e2e/`) | API (`tests/api/`) |
 |---|---|---|
 | Autenticação | Login, logout | `POST /login` |
-| Usuários | Admin user management | `GET/POST/PUT/DELETE /usuarios` |
-| Produtos | Product list and CRUD | `GET/POST/PUT/DELETE /produtos` |
-| Carrinhos | Cart and checkout flows | `GET/POST /carrinhos`, `POST …/comprar`, `DELETE …/cancelar-compra` |
+| Usuários | Gerenciamento de usuários admin | `GET/POST/PUT/DELETE /usuarios` |
+| Produtos | Listagem e CRUD de produtos | `GET/POST/PUT/DELETE /produtos` |
+| Carrinhos | Fluxos de carrinho e checkout | `GET/POST /carrinhos`, `POST …/comprar`, `DELETE …/cancelar-compra` |
 
-## Checklist for new specs
+## Checklist para novos specs
 
-- [ ] Relevant docs reviewed: [SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md) for API work; [SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md) for UI and E2E flows.
-- [ ] Test body follows Arrange-Act-Assert with clear phase separation (blank lines only; no AAA comments).
-- [ ] UI specs in `cypress/tests/e2e/` with `.cy.js` suffix; API specs in `cypress/tests/api/` with `.cy.js` suffix.
-- [ ] E2E specs use `describe("E2E - …")` with a descriptive test title.
-- [ ] Shared login/navigation in `beforeEach` only when the spec has multiple tests; otherwise keep setup in the test body.
-- [ ] Page objects or API clients instantiated at `describe` level when shared across tests, or at the start of the test body for single-test specs.
-- [ ] API specs declare response message constants after API client declarations.
-- [ ] Page object `elements` static entries are getters returning Cypress chains; parameterized entries are methods. Never store raw selector strings.
-- [ ] No `cy.get()` or `cy.getByTestId()` in page object action methods — all DOM queries live in `elements`.
-- [ ] No raw `cy.get()` or `cy.getByTestId()` in UI specs — use page objects.
-- [ ] No raw `cy.request()` in API specs - delegate to API clients in `cypress/api/`.
-- [ ] No `expect()` / `.should()` in page objects or API clients - use helpers in `cypress/support/helpers/` or assert in specs.
-- [ ] Test data from `cypress/support/data/` constants/builders; static JSON only in `cypress/fixtures/` when needed.
-- [ ] UI navigation confirmed with `cy.url().should()`; API outcomes checked with `expect(response.…)`.
-- [ ] Flow steps align with the corresponding plan or challenge requirement.
-- [ ] File formatted with Biome (`pnpm exec biome check --write .` from project root).
+- [ ] Documentação relevante revisada: [SERVEREST_BACKEND.md](docs/SERVEREST_BACKEND.md) para trabalho de API; [SERVEREST_FRONTEND.md](docs/SERVEREST_FRONTEND.md) para UI e fluxos E2E.
+- [ ] Corpo do teste segue Arrange-Act-Assert com separação clara de fases (apenas linhas em branco; sem comentários AAA).
+- [ ] Specs de UI em `cypress/tests/e2e/` com sufixo `.cy.js`; specs de API em `cypress/tests/api/` com sufixo `.cy.js`.
+- [ ] Specs E2E usam `describe("E2E - …")` com um título de teste descritivo.
+- [ ] Login/navegação compartilhados em `beforeEach` apenas quando o spec tem vários testes; caso contrário, mantenha o setup no corpo do teste.
+- [ ] Page objects ou clientes de API instanciados no nível do `describe` quando compartilhados entre testes, ou no início do corpo do teste para specs com um único teste.
+- [ ] Specs de API declaram constantes de mensagem de response após as declarações de clientes de API.
+- [ ] Entradas estáticas de `elements` em page objects são getters que retornam chains do Cypress; entradas parametrizadas são métodos. Nunca armazene strings de seletor brutas.
+- [ ] Sem `cy.get()` ou `cy.getByTestId()` em métodos de ação de page object - todas as consultas ao DOM ficam em `elements`.
+- [ ] Sem `cy.get()` ou `cy.getByTestId()` brutos em specs de UI - use page objects.
+- [ ] Sem `cy.request()` bruto em specs de API - delegue a clientes de API em `cypress/api/`.
+- [ ] Sem `expect()` / `.should()` em page objects ou clientes de API - use helpers em `cypress/support/helpers/` ou faça asserções nos specs.
+- [ ] Dados de teste de constantes/builders em `cypress/support/data/`; JSON estático apenas em `cypress/fixtures/` quando necessário.
+- [ ] Navegação de UI confirmada com `cy.url().should()`; resultados de API verificados com `expect(response.…)`.
+- [ ] Passos do fluxo alinhados ao plano correspondente ou requisito do desafio.
+- [ ] Arquivo formatado com Biome (`pnpm exec biome check --write .` na raiz do projeto).
