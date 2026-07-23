@@ -31,7 +31,9 @@ describe("API - Usuários - Atualizar", () => {
           expect(getResponse.status).to.eq(200);
           expect(getResponse.body.nome).to.eq(updatedPayload.nome);
           expect(getResponse.body.password).to.eq(updatedPayload.password);
-          expect(getResponse.body.administrador).to.eq(updatedPayload.administrador);
+          expect(getResponse.body.administrador).to.eq(
+            updatedPayload.administrador,
+          );
         });
       });
     });
@@ -53,10 +55,12 @@ describe("API - Usuários - Atualizar", () => {
     usersApi.create(payload).then((createResponse) => {
       const userId = createResponse.body._id;
 
-      usersApi.update(userId, duplicateEmailPayload, { failOnStatusCode: false }).then((response) => {
-        expect(response.status).to.eq(400);
-        expect(response.body.message).to.eq(updateUserResponseDuplicateEmail);
-      });
+      usersApi
+        .update(userId, duplicateEmailPayload, { failOnStatusCode: false })
+        .then((response) => {
+          expect(response.status).to.eq(400);
+          expect(response.body.message).to.eq(updateUserResponseDuplicateEmail);
+        });
     });
   });
 
@@ -75,9 +79,11 @@ describe("API - Usuários - Atualizar", () => {
     usersApi.create(payload).then((createResponse) => {
       const userId = createResponse.body._id;
 
-      usersApi.update(userId, invalidPayload, { failOnStatusCode: false }).then((response) => {
-        expect(response.status).to.eq(400);
-      });
+      usersApi
+        .update(userId, invalidPayload, { failOnStatusCode: false })
+        .then((response) => {
+          expect(response.status).to.eq(400);
+        });
     });
   });
 
@@ -90,8 +96,10 @@ describe("API - Usuários - Atualizar", () => {
       administrador: "false",
     };
 
-    usersApi.update(invalidId, invalidPayload, { failOnStatusCode: false }).then((response) => {
-      expect(response.status).to.eq(400);
-    });
+    usersApi
+      .update(invalidId, invalidPayload, { failOnStatusCode: false })
+      .then((response) => {
+        expect(response.status).to.eq(400);
+      });
   });
 });

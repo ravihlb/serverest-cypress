@@ -1,19 +1,19 @@
 export default class AdminHomePage {
   elements = {
     get usersListLink() {
-      return cy.getByTestId('listarUsuarios');
+      return cy.getByTestId("listarUsuarios");
     },
     get userRegisterLink() {
-      return cy.getByTestId('cadastrarUsuarios');
+      return cy.getByTestId("cadastrarUsuarios");
     },
     get productsListLink() {
-      return cy.getByTestId('listarProdutos');
+      return cy.getByTestId("listarProdutos");
     },
     get productRegisterLink() {
-      return cy.getByTestId('cadastrarProdutos');
+      return cy.getByTestId("cadastrarProdutos");
     },
     get logoutButton() {
-      return cy.getByTestId('logout');
+      return cy.getByTestId("logout");
     },
   };
 

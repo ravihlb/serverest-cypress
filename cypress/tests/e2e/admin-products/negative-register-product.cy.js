@@ -1,5 +1,5 @@
-import LoginPage from "../../../pages/LoginPage";
 import AdminHomePage from "../../../pages/AdminHomePage";
+import LoginPage from "../../../pages/LoginPage";
 import RegisterProductPage from "../../../pages/RegisterProductPage";
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
 

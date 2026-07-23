@@ -1,9 +1,16 @@
-import LoginPage from "../../../pages/LoginPage";
-import AdminHomePage from "../../../pages/AdminHomePage";
-import UsersListPage from "../../../pages/UsersListPage";
 import UsersApi from "../../../api/UsersApi";
-import { buildUserPayload, DEFAULT_PASSWORD, uniqueEmail } from "../../../support/data/users";
-import { verifySelfDeleteBlocked, verifyUserRowVisible } from "../../../support/helpers/list-helper";
+import AdminHomePage from "../../../pages/AdminHomePage";
+import LoginPage from "../../../pages/LoginPage";
+import UsersListPage from "../../../pages/UsersListPage";
+import {
+  buildUserPayload,
+  DEFAULT_PASSWORD,
+  uniqueEmail,
+} from "../../../support/data/users";
+import {
+  verifySelfDeleteBlocked,
+  verifyUserRowVisible,
+} from "../../../support/helpers/list-helper";
 
 describe("E2E - Usuários (Excluir próprio usuário)", () => {
   it("impede exclusão do usuário logado", () => {
@@ -29,7 +36,10 @@ describe("E2E - Usuários (Excluir próprio usuário)", () => {
 
       usersListPage.deleteUser(adminUser.email);
 
-      verifySelfDeleteBlocked(usersListPage, adminUser.email, { userId, usersApi });
+      verifySelfDeleteBlocked(usersListPage, adminUser.email, {
+        userId,
+        usersApi,
+      });
     });
   });
 });

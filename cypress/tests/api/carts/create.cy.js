@@ -15,41 +15,56 @@ describe("API - Carrinhos - Criar", () => {
   const cartsApi = new CartsApi();
 
   const createCartResponseSuccess = "Cadastro realizado com sucesso";
-  const createCartResponseDuplicateProduct = "Não é permitido possuir produto duplicado";
-  const createCartResponseInsufficientStock = "Produto não possui quantidade suficiente";
-  const createCartResponseMultipleCarts = "Não é permitido ter mais de 1 carrinho";
+  const createCartResponseDuplicateProduct =
+    "Não é permitido possuir produto duplicado";
+  const createCartResponseInsufficientStock =
+    "Produto não possui quantidade suficiente";
+  const createCartResponseMultipleCarts =
+    "Não é permitido ter mais de 1 carrinho";
 
   it("cria carrinho com produto e quantidade válidos", () => {
     const userPayload = buildUserPayload({
       nome: "Usuário Carrinho Teste",
       administrador: "false",
     });
-    const cartPayload = buildCartPayload([buildCartProduct(SEED_PRODUCT_ID, 2)]);
+    const cartPayload = buildCartPayload([
+      buildCartProduct(SEED_PRODUCT_ID, 2),
+    ]);
 
     usersApi.create(userPayload).then((createUserResponse) => {
       const userId = createUserResponse.body._id;
 
-      loginApi.login(userPayload.email, userPayload.password).then((loginResponse) => {
-        const token = loginResponse.body.authorization;
+      loginApi
+        .login(userPayload.email, userPayload.password)
+        .then((loginResponse) => {
+          const token = loginResponse.body.authorization;
 
-        cartsApi.create(token, cartPayload).then((createCartResponse) => {
-          expect(createCartResponse.status).to.eq(201);
-          expect(createCartResponse.body.message).to.eq(createCartResponseSuccess);
-          expect(createCartResponse.body._id).to.be.a("string");
+          cartsApi.create(token, cartPayload).then((createCartResponse) => {
+            expect(createCartResponse.status).to.eq(201);
+            expect(createCartResponse.body.message).to.eq(
+              createCartResponseSuccess,
+            );
+            expect(createCartResponse.body._id).to.be.a("string");
 
-          const cartId = createCartResponse.body._id;
+            const cartId = createCartResponse.body._id;
 
-          cartsApi.getById(cartId).then((getResponse) => {
-            expect(getResponse.status).to.eq(200);
-            expect(getResponse.body.produtos).to.have.length(1);
-            expect(getResponse.body.produtos[0].idProduto).to.eq(SEED_PRODUCT_ID);
-            expect(getResponse.body.produtos[0].quantidade).to.eq(2);
-            expect(getResponse.body.produtos[0].precoUnitario).to.eq(SEED_PRODUCT_UNIT_PRICE);
-            expect(getResponse.body.precoTotal).to.eq(SEED_PRODUCT_UNIT_PRICE * 2);
-            expect(getResponse.body.idUsuario).to.eq(userId);
+            cartsApi.getById(cartId).then((getResponse) => {
+              expect(getResponse.status).to.eq(200);
+              expect(getResponse.body.produtos).to.have.length(1);
+              expect(getResponse.body.produtos[0].idProduto).to.eq(
+                SEED_PRODUCT_ID,
+              );
+              expect(getResponse.body.produtos[0].quantidade).to.eq(2);
+              expect(getResponse.body.produtos[0].precoUnitario).to.eq(
+                SEED_PRODUCT_UNIT_PRICE,
+              );
+              expect(getResponse.body.precoTotal).to.eq(
+                SEED_PRODUCT_UNIT_PRICE * 2,
+              );
+              expect(getResponse.body.idUsuario).to.eq(userId);
+            });
           });
         });
-      });
     });
   });
 
@@ -64,15 +79,23 @@ describe("API - Carrinhos - Criar", () => {
     ]);
 
     usersApi.create(userPayload).then(() => {
-      loginApi.login(userPayload.email, userPayload.password).then((loginResponse) => {
-        const token = loginResponse.body.authorization;
+      loginApi
+        .login(userPayload.email, userPayload.password)
+        .then((loginResponse) => {
+          const token = loginResponse.body.authorization;
 
-        cartsApi.create(token, cartPayload, { failOnStatusCode: false }).then((response) => {
-          expect(response.status).to.eq(400);
-          expect(response.body.message).to.eq(createCartResponseDuplicateProduct);
-          expect(response.body.idProdutosDuplicados).to.include(SEED_PRODUCT_ID);
+          cartsApi
+            .create(token, cartPayload, { failOnStatusCode: false })
+            .then((response) => {
+              expect(response.status).to.eq(400);
+              expect(response.body.message).to.eq(
+                createCartResponseDuplicateProduct,
+              );
+              expect(response.body.idProdutosDuplicados).to.include(
+                SEED_PRODUCT_ID,
+              );
+            });
         });
-      });
     });
   });
 
@@ -81,17 +104,25 @@ describe("API - Carrinhos - Criar", () => {
       nome: "Usuário Estoque",
       administrador: "false",
     });
-    const cartPayload = buildCartPayload([buildCartProduct(SEED_PRODUCT_ID, 99999)]);
+    const cartPayload = buildCartPayload([
+      buildCartProduct(SEED_PRODUCT_ID, 99999),
+    ]);
 
     usersApi.create(userPayload).then(() => {
-      loginApi.login(userPayload.email, userPayload.password).then((loginResponse) => {
-        const token = loginResponse.body.authorization;
+      loginApi
+        .login(userPayload.email, userPayload.password)
+        .then((loginResponse) => {
+          const token = loginResponse.body.authorization;
 
-        cartsApi.create(token, cartPayload, { failOnStatusCode: false }).then((response) => {
-          expect(response.status).to.eq(400);
-          expect(response.body.message).to.eq(createCartResponseInsufficientStock);
+          cartsApi
+            .create(token, cartPayload, { failOnStatusCode: false })
+            .then((response) => {
+              expect(response.status).to.eq(400);
+              expect(response.body.message).to.eq(
+                createCartResponseInsufficientStock,
+              );
+            });
         });
-      });
     });
   });
 
@@ -100,30 +131,42 @@ describe("API - Carrinhos - Criar", () => {
       nome: "Usuário Um Carrinho",
       administrador: "false",
     });
-    const cartPayload = buildCartPayload([buildCartProduct(SEED_PRODUCT_ID, 1)]);
+    const cartPayload = buildCartPayload([
+      buildCartProduct(SEED_PRODUCT_ID, 1),
+    ]);
 
     usersApi.create(userPayload).then(() => {
-      loginApi.login(userPayload.email, userPayload.password).then((loginResponse) => {
-        const token = loginResponse.body.authorization;
+      loginApi
+        .login(userPayload.email, userPayload.password)
+        .then((loginResponse) => {
+          const token = loginResponse.body.authorization;
 
-        cartsApi.create(token, cartPayload).then((firstCartResponse) => {
-          expect(firstCartResponse.status).to.eq(201);
+          cartsApi.create(token, cartPayload).then((firstCartResponse) => {
+            expect(firstCartResponse.status).to.eq(201);
 
-          cartsApi.create(token, cartPayload, { failOnStatusCode: false }).then((secondCartResponse) => {
-            expect(secondCartResponse.status).to.eq(400);
-            expect(secondCartResponse.body.message).to.eq(createCartResponseMultipleCarts);
+            cartsApi
+              .create(token, cartPayload, { failOnStatusCode: false })
+              .then((secondCartResponse) => {
+                expect(secondCartResponse.status).to.eq(400);
+                expect(secondCartResponse.body.message).to.eq(
+                  createCartResponseMultipleCarts,
+                );
+              });
           });
         });
-      });
     });
   });
 
   it("rejeita criação de carrinho sem token", () => {
-    const cartPayload = buildCartPayload([buildCartProduct(SEED_PRODUCT_ID, 1)]);
+    const cartPayload = buildCartPayload([
+      buildCartProduct(SEED_PRODUCT_ID, 1),
+    ]);
 
-    cartsApi.create(null, cartPayload, { failOnStatusCode: false }).then((response) => {
-      expect(response.status).to.eq(401);
-    });
+    cartsApi
+      .create(null, cartPayload, { failOnStatusCode: false })
+      .then((response) => {
+        expect(response.status).to.eq(401);
+      });
   });
 
   it("rejeita criação de carrinho sem lista de produtos", () => {
@@ -133,13 +176,17 @@ describe("API - Carrinhos - Criar", () => {
     });
 
     usersApi.create(userPayload).then(() => {
-      loginApi.login(userPayload.email, userPayload.password).then((loginResponse) => {
-        const token = loginResponse.body.authorization;
+      loginApi
+        .login(userPayload.email, userPayload.password)
+        .then((loginResponse) => {
+          const token = loginResponse.body.authorization;
 
-        cartsApi.create(token, {}, { failOnStatusCode: false }).then((response) => {
-          expect(response.status).to.eq(400);
+          cartsApi
+            .create(token, {}, { failOnStatusCode: false })
+            .then((response) => {
+              expect(response.status).to.eq(400);
+            });
         });
-      });
     });
   });
 });

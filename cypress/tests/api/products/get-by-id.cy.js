@@ -1,7 +1,10 @@
 import LoginApi from "../../../api/LoginApi";
 import ProductsApi from "../../../api/ProductsApi";
+import {
+  buildProductPayload,
+  uniqueProductName,
+} from "../../../support/data/products";
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
-import { buildProductPayload, uniqueProductName } from "../../../support/data/products";
 
 describe("API - Produtos - Consultar por ID", () => {
   const loginApi = new LoginApi();
@@ -49,10 +52,12 @@ describe("API - Produtos - Consultar por ID", () => {
         const productId = createResponse.body._id;
 
         productsApi.delete(token, productId).then(() => {
-          productsApi.getById(productId, { failOnStatusCode: false }).then((response) => {
-            expect(response.status).to.eq(400);
-            expect(response.body.message).to.eq(getProductResponseNotFound);
-          });
+          productsApi
+            .getById(productId, { failOnStatusCode: false })
+            .then((response) => {
+              expect(response.status).to.eq(400);
+              expect(response.body.message).to.eq(getProductResponseNotFound);
+            });
         });
       });
     });

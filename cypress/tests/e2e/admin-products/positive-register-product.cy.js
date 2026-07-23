@@ -1,9 +1,9 @@
-import LoginPage from "../../../pages/LoginPage";
 import AdminHomePage from "../../../pages/AdminHomePage";
-import RegisterProductPage from "../../../pages/RegisterProductPage";
+import LoginPage from "../../../pages/LoginPage";
 import ProductsListPage from "../../../pages/ProductsListPage";
-import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
+import RegisterProductPage from "../../../pages/RegisterProductPage";
 import { buildProductPayload } from "../../../support/data/products";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
 import { verifyProductRowVisible } from "../../../support/helpers/list-helper";
 
 describe("E2E - Produtos (Cadastrar)", () => {

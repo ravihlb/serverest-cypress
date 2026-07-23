@@ -1,10 +1,10 @@
-import LoginPage from "../../../pages/LoginPage";
-import AdminHomePage from "../../../pages/AdminHomePage";
-import ProductsListPage from "../../../pages/ProductsListPage";
 import LoginApi from "../../../api/LoginApi";
 import ProductsApi from "../../../api/ProductsApi";
-import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
+import AdminHomePage from "../../../pages/AdminHomePage";
+import LoginPage from "../../../pages/LoginPage";
+import ProductsListPage from "../../../pages/ProductsListPage";
 import { buildProductPayload } from "../../../support/data/products";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
 import {
   verifyProductRowNotExist,
   verifyProductRowVisible,

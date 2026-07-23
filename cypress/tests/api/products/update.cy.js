@@ -1,8 +1,15 @@
 import LoginApi from "../../../api/LoginApi";
 import ProductsApi from "../../../api/ProductsApi";
 import UsersApi from "../../../api/UsersApi";
-import { ADMIN_EMAIL, ADMIN_PASSWORD, buildUserPayload } from "../../../support/data/users";
-import { buildProductPayload, uniqueProductName } from "../../../support/data/products";
+import {
+  buildProductPayload,
+  uniqueProductName,
+} from "../../../support/data/products";
+import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+  buildUserPayload,
+} from "../../../support/data/users";
 
 describe("API - Produtos - Atualizar", () => {
   const loginApi = new LoginApi();
@@ -32,18 +39,26 @@ describe("API - Produtos - Atualizar", () => {
       productsApi.create(token, originalPayload).then((createResponse) => {
         const productId = createResponse.body._id;
 
-        productsApi.update(token, productId, updatedPayload).then((updateResponse) => {
-          expect(updateResponse.status).to.eq(200);
-          expect(updateResponse.body.message).to.eq(updateProductResponseSuccess);
+        productsApi
+          .update(token, productId, updatedPayload)
+          .then((updateResponse) => {
+            expect(updateResponse.status).to.eq(200);
+            expect(updateResponse.body.message).to.eq(
+              updateProductResponseSuccess,
+            );
 
-          productsApi.getById(productId).then((getResponse) => {
-            expect(getResponse.status).to.eq(200);
-            expect(getResponse.body.nome).to.eq(updatedPayload.nome);
-            expect(getResponse.body.preco).to.eq(updatedPayload.preco);
-            expect(getResponse.body.descricao).to.eq(updatedPayload.descricao);
-            expect(getResponse.body.quantidade).to.eq(updatedPayload.quantidade);
+            productsApi.getById(productId).then((getResponse) => {
+              expect(getResponse.status).to.eq(200);
+              expect(getResponse.body.nome).to.eq(updatedPayload.nome);
+              expect(getResponse.body.preco).to.eq(updatedPayload.preco);
+              expect(getResponse.body.descricao).to.eq(
+                updatedPayload.descricao,
+              );
+              expect(getResponse.body.quantidade).to.eq(
+                updatedPayload.quantidade,
+              );
+            });
           });
-        });
       });
     });
   });
@@ -63,9 +78,11 @@ describe("API - Produtos - Atualizar", () => {
       productsApi.create(token, originalPayload).then((createResponse) => {
         const productId = createResponse.body._id;
 
-        productsApi.update(token, productId, invalidPayload, { failOnStatusCode: false }).then((response) => {
-          expect(response.status).to.eq(400);
-        });
+        productsApi
+          .update(token, productId, invalidPayload, { failOnStatusCode: false })
+          .then((response) => {
+            expect(response.status).to.eq(400);
+          });
       });
     });
   });
@@ -95,14 +112,22 @@ describe("API - Produtos - Atualizar", () => {
         const productId = createResponse.body._id;
 
         usersApi.create(userPayload).then(() => {
-          loginApi.login(userPayload.email, userPayload.password).then((userLoginResponse) => {
-            const userToken = userLoginResponse.body.authorization;
+          loginApi
+            .login(userPayload.email, userPayload.password)
+            .then((userLoginResponse) => {
+              const userToken = userLoginResponse.body.authorization;
 
-            productsApi.update(userToken, productId, updatedPayload, { failOnStatusCode: false }).then((response) => {
-              expect(response.status).to.eq(403);
-              expect(response.body.message).to.eq(updateProductResponseAdminOnly);
+              productsApi
+                .update(userToken, productId, updatedPayload, {
+                  failOnStatusCode: false,
+                })
+                .then((response) => {
+                  expect(response.status).to.eq(403);
+                  expect(response.body.message).to.eq(
+                    updateProductResponseAdminOnly,
+                  );
+                });
             });
-          });
         });
       });
     });
@@ -128,9 +153,11 @@ describe("API - Produtos - Atualizar", () => {
       productsApi.create(token, originalPayload).then((createResponse) => {
         const productId = createResponse.body._id;
 
-        productsApi.update(null, productId, updatedPayload, { failOnStatusCode: false }).then((response) => {
-          expect(response.status).to.eq(401);
-        });
+        productsApi
+          .update(null, productId, updatedPayload, { failOnStatusCode: false })
+          .then((response) => {
+            expect(response.status).to.eq(401);
+          });
       });
     });
   });

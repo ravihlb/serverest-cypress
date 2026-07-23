@@ -1,8 +1,15 @@
 import LoginApi from "../../../api/LoginApi";
 import ProductsApi from "../../../api/ProductsApi";
 import UsersApi from "../../../api/UsersApi";
-import { ADMIN_EMAIL, ADMIN_PASSWORD, buildUserPayload } from "../../../support/data/users";
-import { buildProductPayload, uniqueProductName } from "../../../support/data/products";
+import {
+  buildProductPayload,
+  uniqueProductName,
+} from "../../../support/data/products";
+import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+  buildUserPayload,
+} from "../../../support/data/users";
 
 describe("API - Produtos - Cadastrar", () => {
   const loginApi = new LoginApi();
@@ -31,9 +38,15 @@ describe("API - Produtos - Cadastrar", () => {
         productsApi.list({ nome: productPayload.nome }).then((listResponse) => {
           expect(listResponse.status).to.eq(200);
           expect(listResponse.body.produtos[0].nome).to.eq(productPayload.nome);
-          expect(listResponse.body.produtos[0].preco).to.eq(productPayload.preco);
-          expect(listResponse.body.produtos[0].descricao).to.eq(productPayload.descricao);
-          expect(listResponse.body.produtos[0].quantidade).to.eq(productPayload.quantidade);
+          expect(listResponse.body.produtos[0].preco).to.eq(
+            productPayload.preco,
+          );
+          expect(listResponse.body.produtos[0].descricao).to.eq(
+            productPayload.descricao,
+          );
+          expect(listResponse.body.produtos[0].quantidade).to.eq(
+            productPayload.quantidade,
+          );
         });
       });
     });
@@ -47,9 +60,11 @@ describe("API - Produtos - Cadastrar", () => {
     loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
       const token = loginResponse.body.authorization;
 
-      productsApi.create(token, productPayload, { failOnStatusCode: false }).then((response) => {
-        expect(response.status).to.eq(400);
-      });
+      productsApi
+        .create(token, productPayload, { failOnStatusCode: false })
+        .then((response) => {
+          expect(response.status).to.eq(400);
+        });
     });
   });
 
@@ -61,9 +76,11 @@ describe("API - Produtos - Cadastrar", () => {
     loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
       const token = loginResponse.body.authorization;
 
-      productsApi.create(token, productPayload, { failOnStatusCode: false }).then((response) => {
-        expect(response.status).to.eq(400);
-      });
+      productsApi
+        .create(token, productPayload, { failOnStatusCode: false })
+        .then((response) => {
+          expect(response.status).to.eq(400);
+        });
     });
   });
 
@@ -75,9 +92,11 @@ describe("API - Produtos - Cadastrar", () => {
     loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
       const token = loginResponse.body.authorization;
 
-      productsApi.create(token, productPayload, { failOnStatusCode: false }).then((response) => {
-        expect(response.status).to.eq(400);
-      });
+      productsApi
+        .create(token, productPayload, { failOnStatusCode: false })
+        .then((response) => {
+          expect(response.status).to.eq(400);
+        });
     });
   });
 
@@ -89,9 +108,11 @@ describe("API - Produtos - Cadastrar", () => {
     loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
       const token = loginResponse.body.authorization;
 
-      productsApi.create(token, productPayload, { failOnStatusCode: false }).then((response) => {
-        expect(response.status).to.eq(400);
-      });
+      productsApi
+        .create(token, productPayload, { failOnStatusCode: false })
+        .then((response) => {
+          expect(response.status).to.eq(400);
+        });
     });
   });
 
@@ -108,14 +129,20 @@ describe("API - Produtos - Cadastrar", () => {
     });
 
     usersApi.create(userPayload).then(() => {
-      loginApi.login(userPayload.email, userPayload.password).then((loginResponse) => {
-        const token = loginResponse.body.authorization;
+      loginApi
+        .login(userPayload.email, userPayload.password)
+        .then((loginResponse) => {
+          const token = loginResponse.body.authorization;
 
-        productsApi.create(token, productPayload, { failOnStatusCode: false }).then((response) => {
-          expect(response.status).to.eq(403);
-          expect(response.body.message).to.eq(createProductResponseAdminOnly);
+          productsApi
+            .create(token, productPayload, { failOnStatusCode: false })
+            .then((response) => {
+              expect(response.status).to.eq(403);
+              expect(response.body.message).to.eq(
+                createProductResponseAdminOnly,
+              );
+            });
         });
-      });
     });
   });
 
@@ -127,8 +154,10 @@ describe("API - Produtos - Cadastrar", () => {
       quantidade: 5,
     });
 
-    productsApi.create(null, productPayload, { failOnStatusCode: false }).then((response) => {
-      expect(response.status).to.eq(401);
-    });
+    productsApi
+      .create(null, productPayload, { failOnStatusCode: false })
+      .then((response) => {
+        expect(response.status).to.eq(401);
+      });
   });
 });

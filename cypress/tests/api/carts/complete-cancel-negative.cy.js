@@ -17,14 +17,16 @@ describe("API - Carrinhos - Concluir e Cancelar Compra (Negativo)", () => {
     });
 
     usersApi.create(userPayload).then(() => {
-      loginApi.login(userPayload.email, userPayload.password).then((loginResponse) => {
-        const token = loginResponse.body.authorization;
+      loginApi
+        .login(userPayload.email, userPayload.password)
+        .then((loginResponse) => {
+          const token = loginResponse.body.authorization;
 
-        cartsApi.completePurchase(token).then((response) => {
-          expect(response.status).to.eq(200);
-          expect(response.body.message).to.eq(cartResponseNotFound);
+          cartsApi.completePurchase(token).then((response) => {
+            expect(response.status).to.eq(200);
+            expect(response.body.message).to.eq(cartResponseNotFound);
+          });
         });
-      });
     });
   });
 
@@ -35,26 +37,32 @@ describe("API - Carrinhos - Concluir e Cancelar Compra (Negativo)", () => {
     });
 
     usersApi.create(userPayload).then(() => {
-      loginApi.login(userPayload.email, userPayload.password).then((loginResponse) => {
-        const token = loginResponse.body.authorization;
+      loginApi
+        .login(userPayload.email, userPayload.password)
+        .then((loginResponse) => {
+          const token = loginResponse.body.authorization;
 
-        cartsApi.cancelPurchase(token).then((response) => {
-          expect(response.status).to.eq(200);
-          expect(response.body.message).to.eq(cartResponseNotFound);
+          cartsApi.cancelPurchase(token).then((response) => {
+            expect(response.status).to.eq(200);
+            expect(response.body.message).to.eq(cartResponseNotFound);
+          });
         });
-      });
     });
   });
 
   it("rejeita concluir compra sem token", () => {
-    cartsApi.completePurchase(null, { failOnStatusCode: false }).then((response) => {
-      expect(response.status).to.eq(401);
-    });
+    cartsApi
+      .completePurchase(null, { failOnStatusCode: false })
+      .then((response) => {
+        expect(response.status).to.eq(401);
+      });
   });
 
   it("rejeita cancelar compra sem token", () => {
-    cartsApi.cancelPurchase(null, { failOnStatusCode: false }).then((response) => {
-      expect(response.status).to.eq(401);
-    });
+    cartsApi
+      .cancelPurchase(null, { failOnStatusCode: false })
+      .then((response) => {
+        expect(response.status).to.eq(401);
+      });
   });
 });

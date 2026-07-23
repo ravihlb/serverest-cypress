@@ -1,3 +1,3 @@
-Cypress.Commands.add('getByTestId', (testId) => {
+Cypress.Commands.add("getByTestId", (testId) => {
   return cy.get(`[data-testid='${testId}']`);
 });

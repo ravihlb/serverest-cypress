@@ -11,7 +11,11 @@ describe("API - Usuários - Listar", () => {
       expect(listResponse.status).to.eq(200);
       expect(listResponse.body.quantidade).to.be.at.least(1);
       expect(listResponse.body.usuarios).to.be.an("array");
-      expect(listResponse.body.usuarios.some((user) => user.email === referenceEmail)).to.be.true;
+      expect(
+        listResponse.body.usuarios.some(
+          (user) => user.email === referenceEmail,
+        ),
+      ).to.be.true;
 
       usersApi.list({ email: referenceEmail }).then((filteredResponse) => {
         expect(filteredResponse.status).to.eq(200);

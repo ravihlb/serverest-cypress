@@ -1,8 +1,12 @@
 import CartsApi from "../../../api/CartsApi";
 import LoginApi from "../../../api/LoginApi";
 import UsersApi from "../../../api/UsersApi";
+import {
+  buildCartPayload,
+  buildCartProduct,
+  SEED_PRODUCT_ID,
+} from "../../../support/data/carts";
 import { uniqueEmail } from "../../../support/data/users";
-import { buildCartPayload, buildCartProduct, SEED_PRODUCT_ID } from "../../../support/data/carts";
 
 describe("API - Usuários - Excluir", () => {
   const usersApi = new UsersApi();
@@ -11,7 +15,8 @@ describe("API - Usuários - Excluir", () => {
 
   const deleteUserResponseSuccess = "Registro excluído com sucesso";
   const getUserResponseNotFound = "Usuário não encontrado";
-  const deleteUserResponseWithCart = "Não é permitido excluir usuário com carrinho cadastrado";
+  const deleteUserResponseWithCart =
+    "Não é permitido excluir usuário com carrinho cadastrado";
   const deleteUserResponseNoRecord = "Nenhum registro excluído";
 
   it("exclui usuário cadastrado com sucesso", () => {
@@ -29,10 +34,12 @@ describe("API - Usuários - Excluir", () => {
         expect(deleteResponse.status).to.eq(200);
         expect(deleteResponse.body.message).to.eq(deleteUserResponseSuccess);
 
-        usersApi.getById(userId, { failOnStatusCode: false }).then((getResponse) => {
-          expect(getResponse.status).to.eq(400);
-          expect(getResponse.body.message).to.eq(getUserResponseNotFound);
-        });
+        usersApi
+          .getById(userId, { failOnStatusCode: false })
+          .then((getResponse) => {
+            expect(getResponse.status).to.eq(400);
+            expect(getResponse.body.message).to.eq(getUserResponseNotFound);
+          });
       });
     });
   });
@@ -44,7 +51,9 @@ describe("API - Usuários - Excluir", () => {
       password: "teste",
       administrador: "false",
     };
-    const cartPayload = buildCartPayload([buildCartProduct(SEED_PRODUCT_ID, 1)]);
+    const cartPayload = buildCartPayload([
+      buildCartProduct(SEED_PRODUCT_ID, 1),
+    ]);
 
     usersApi.create(payload).then((createResponse) => {
       const userId = createResponse.body._id;
@@ -55,15 +64,19 @@ describe("API - Usuários - Excluir", () => {
         cartsApi.create(token, cartPayload).then((cartResponse) => {
           expect(cartResponse.status).to.eq(201);
 
-          usersApi.delete(userId, { failOnStatusCode: false }).then((deleteResponse) => {
-            expect(deleteResponse.status).to.eq(400);
-            expect(deleteResponse.body.message).to.eq(deleteUserResponseWithCart);
-            expect(deleteResponse.body.idCarrinho).to.be.a("string");
+          usersApi
+            .delete(userId, { failOnStatusCode: false })
+            .then((deleteResponse) => {
+              expect(deleteResponse.status).to.eq(400);
+              expect(deleteResponse.body.message).to.eq(
+                deleteUserResponseWithCart,
+              );
+              expect(deleteResponse.body.idCarrinho).to.be.a("string");
 
-            usersApi.getById(userId).then((getResponse) => {
-              expect(getResponse.status).to.eq(200);
+              usersApi.getById(userId).then((getResponse) => {
+                expect(getResponse.status).to.eq(200);
+              });
             });
-          });
         });
       });
     });
@@ -81,15 +94,19 @@ describe("API - Usuários - Excluir", () => {
       const userId = createResponse.body._id;
 
       usersApi.delete(userId).then(() => {
-        usersApi.delete(userId, { failOnStatusCode: false }).then((response) => {
-          expect(response.status).to.eq(200);
-          expect(response.body.message).to.eq(deleteUserResponseNoRecord);
+        usersApi
+          .delete(userId, { failOnStatusCode: false })
+          .then((response) => {
+            expect(response.status).to.eq(200);
+            expect(response.body.message).to.eq(deleteUserResponseNoRecord);
 
-          usersApi.getById(userId, { failOnStatusCode: false }).then((getResponse) => {
-            expect(getResponse.status).to.eq(400);
-            expect(getResponse.body.message).to.eq(getUserResponseNotFound);
+            usersApi
+              .getById(userId, { failOnStatusCode: false })
+              .then((getResponse) => {
+                expect(getResponse.status).to.eq(400);
+                expect(getResponse.body.message).to.eq(getUserResponseNotFound);
+              });
           });
-        });
       });
     });
   });

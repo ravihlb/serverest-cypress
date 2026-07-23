@@ -1,7 +1,10 @@
 import LoginApi from "../../../api/LoginApi";
 import ProductsApi from "../../../api/ProductsApi";
+import {
+  buildProductPayload,
+  uniqueProductName,
+} from "../../../support/data/products";
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
-import { buildProductPayload, uniqueProductName } from "../../../support/data/products";
 
 describe("API - Produtos - Listar", () => {
   const loginApi = new LoginApi();
@@ -24,15 +27,29 @@ describe("API - Produtos - Listar", () => {
         productsApi.list().then((listResponse) => {
           expect(listResponse.status).to.eq(200);
           expect(listResponse.body.quantidade).to.be.at.least(1);
-          expect(listResponse.body.produtos.some((product) => product._id === productId)).to.be.true;
+          expect(
+            listResponse.body.produtos.some(
+              (product) => product._id === productId,
+            ),
+          ).to.be.true;
 
-          productsApi.list({ nome: productPayload.nome }).then((filteredResponse) => {
-            expect(filteredResponse.status).to.eq(200);
-            expect(filteredResponse.body.produtos[0].nome).to.eq(productPayload.nome);
-            expect(filteredResponse.body.produtos[0].preco).to.eq(productPayload.preco);
-            expect(filteredResponse.body.produtos[0].descricao).to.eq(productPayload.descricao);
-            expect(filteredResponse.body.produtos[0].quantidade).to.eq(productPayload.quantidade);
-          });
+          productsApi
+            .list({ nome: productPayload.nome })
+            .then((filteredResponse) => {
+              expect(filteredResponse.status).to.eq(200);
+              expect(filteredResponse.body.produtos[0].nome).to.eq(
+                productPayload.nome,
+              );
+              expect(filteredResponse.body.produtos[0].preco).to.eq(
+                productPayload.preco,
+              );
+              expect(filteredResponse.body.produtos[0].descricao).to.eq(
+                productPayload.descricao,
+              );
+              expect(filteredResponse.body.produtos[0].quantidade).to.eq(
+                productPayload.quantidade,
+              );
+            });
         });
       });
     });

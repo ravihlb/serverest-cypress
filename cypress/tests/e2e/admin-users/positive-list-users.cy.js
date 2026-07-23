@@ -1,7 +1,11 @@
-import LoginPage from "../../../pages/LoginPage";
 import AdminHomePage from "../../../pages/AdminHomePage";
+import LoginPage from "../../../pages/LoginPage";
 import UsersListPage from "../../../pages/UsersListPage";
-import { ADMIN_EMAIL, ADMIN_NAME, ADMIN_PASSWORD } from "../../../support/data/users";
+import {
+  ADMIN_EMAIL,
+  ADMIN_NAME,
+  ADMIN_PASSWORD,
+} from "../../../support/data/users";
 import { verifyUserRowVisible } from "../../../support/helpers/list-helper";
 
 describe("E2E - Usuários (Listar)", () => {

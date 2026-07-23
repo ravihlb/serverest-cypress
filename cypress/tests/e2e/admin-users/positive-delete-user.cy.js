@@ -1,7 +1,7 @@
-import LoginPage from "../../../pages/LoginPage";
-import AdminHomePage from "../../../pages/AdminHomePage";
-import UsersListPage from "../../../pages/UsersListPage";
 import UsersApi from "../../../api/UsersApi";
+import AdminHomePage from "../../../pages/AdminHomePage";
+import LoginPage from "../../../pages/LoginPage";
+import UsersListPage from "../../../pages/UsersListPage";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,

@@ -38,10 +38,12 @@ describe("API - Usuários - Consultar por ID", () => {
       const userId = createResponse.body._id;
 
       usersApi.delete(userId).then(() => {
-        usersApi.getById(userId, { failOnStatusCode: false }).then((response) => {
-          expect(response.status).to.eq(400);
-          expect(response.body.message).to.eq(getUserResponseNotFound);
-        });
+        usersApi
+          .getById(userId, { failOnStatusCode: false })
+          .then((response) => {
+            expect(response.status).to.eq(400);
+            expect(response.body.message).to.eq(getUserResponseNotFound);
+          });
       });
     });
   });

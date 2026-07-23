@@ -1,19 +1,19 @@
 export default class RegisterUserPage {
   elements = {
     get nameInput() {
-      return cy.getByTestId('nome');
+      return cy.getByTestId("nome");
     },
     get emailInput() {
-      return cy.getByTestId('email');
+      return cy.getByTestId("email");
     },
     get passwordInput() {
-      return cy.getByTestId('password');
+      return cy.getByTestId("password");
     },
     get adminCheckbox() {
-      return cy.getByTestId('checkbox');
+      return cy.getByTestId("checkbox");
     },
     get submitButton() {
-      return cy.getByTestId('cadastrarUsuario');
+      return cy.getByTestId("cadastrarUsuario");
     },
   };
 

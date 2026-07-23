@@ -11,7 +11,11 @@ export function verifyUserRowNotExist(usersListPage, email) {
   usersListPage.elements.userRow(email).should("not.exist");
 }
 
-export function verifySelfDeleteBlocked(usersListPage, email, { userId, usersApi } = {}) {
+export function verifySelfDeleteBlocked(
+  usersListPage,
+  email,
+  { userId, usersApi } = {},
+) {
   usersListPage.elements.userRow(email).should("be.visible");
   cy.url().should("include", "/admin/listarusuarios");
 
@@ -31,7 +35,10 @@ export function verifyProductRowNotExist(productsListPage, name) {
   productsListPage.elements.productRow(name).should("not.exist");
 }
 
-export function verifyProductRowDetails(productsListPage, { nome, preco, descricao, quantidade }) {
+export function verifyProductRowDetails(
+  productsListPage,
+  { nome, preco, descricao, quantidade },
+) {
   const row = productsListPage.elements.productRow(nome);
 
   row.should("be.visible");
