@@ -6,10 +6,9 @@ import {
   uniqueProductName,
 } from "../../../support/data/products";
 import {
-  ADMIN_EMAIL,
-  ADMIN_PASSWORD,
   buildUserPayload,
 } from "../../../support/data/users";
+import { loginAsAdmin } from "../../../support/helpers/admin-helper";
 
 describe("API - Produtos - Cadastrar", () => {
   const loginApi = new LoginApi();
@@ -27,8 +26,7 @@ describe("API - Produtos - Cadastrar", () => {
       quantidade: 10,
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi.create(token, productPayload).then((createResponse) => {
         expect(createResponse.status).to.eq(201);
@@ -57,8 +55,7 @@ describe("API - Produtos - Cadastrar", () => {
       nome: uniqueProductName("Produto Teste Negativo"),
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi
         .create(token, productPayload, { failOnStatusCode: false })
@@ -73,8 +70,7 @@ describe("API - Produtos - Cadastrar", () => {
       nome: uniqueProductName("Produto Teste Negativo"),
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi
         .create(token, productPayload, { failOnStatusCode: false })
@@ -89,8 +85,7 @@ describe("API - Produtos - Cadastrar", () => {
       nome: uniqueProductName("Produto Teste Negativo"),
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi
         .create(token, productPayload, { failOnStatusCode: false })
@@ -105,8 +100,7 @@ describe("API - Produtos - Cadastrar", () => {
       nome: uniqueProductName("Produto Teste Negativo"),
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi
         .create(token, productPayload, { failOnStatusCode: false })

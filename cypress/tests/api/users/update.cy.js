@@ -40,6 +40,9 @@ describe("API - Usuários - Atualizar", () => {
   });
 
   it("rejeita atualização com e-mail duplicado", () => {
+    const existingUser = buildUserPayload({
+      email: uniqueEmail("existente"),
+    });
     const payload = buildUserPayload({
       nome: "Usuário Update Negativo",
       email: uniqueEmail("update.negativo"),
@@ -47,20 +50,22 @@ describe("API - Usuários - Atualizar", () => {
     });
     const duplicateEmailPayload = {
       nome: "Usuário Update Negativo",
-      email: "fulano@qa.com",
-      password: "teste",
+      email: existingUser.email,
+      password: existingUser.password,
       administrador: "false",
     };
 
-    usersApi.create(payload).then((createResponse) => {
-      const userId = createResponse.body._id;
+    usersApi.create(existingUser).then(() => {
+      usersApi.create(payload).then((createResponse) => {
+        const userId = createResponse.body._id;
 
-      usersApi
-        .update(userId, duplicateEmailPayload, { failOnStatusCode: false })
-        .then((response) => {
-          expect(response.status).to.eq(400);
-          expect(response.body.message).to.eq(updateUserResponseDuplicateEmail);
-        });
+        usersApi
+          .update(userId, duplicateEmailPayload, { failOnStatusCode: false })
+          .then((response) => {
+            expect(response.status).to.eq(400);
+            expect(response.body.message).to.eq(updateUserResponseDuplicateEmail);
+          });
+      });
     });
   });
 

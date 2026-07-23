@@ -5,11 +5,8 @@ import {
   buildProductPayload,
   uniqueProductName,
 } from "../../../support/data/products";
-import {
-  ADMIN_EMAIL,
-  ADMIN_PASSWORD,
-  buildUserPayload,
-} from "../../../support/data/users";
+import { buildUserPayload } from "../../../support/data/users";
+import { loginAsAdmin } from "../../../support/helpers/admin-helper";
 
 describe("API - Produtos - Atualizar", () => {
   const loginApi = new LoginApi();
@@ -33,8 +30,7 @@ describe("API - Produtos - Atualizar", () => {
       quantidade: 25,
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi.create(token, originalPayload).then((createResponse) => {
         const productId = createResponse.body._id;
@@ -72,8 +68,7 @@ describe("API - Produtos - Atualizar", () => {
     });
     const { nome: _nome, ...invalidPayload } = originalPayload;
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi.create(token, originalPayload).then((createResponse) => {
         const productId = createResponse.body._id;
@@ -105,8 +100,7 @@ describe("API - Produtos - Atualizar", () => {
       administrador: "false",
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((adminLoginResponse) => {
-      const adminToken = adminLoginResponse.body.authorization;
+    loginAsAdmin().then(({ token: adminToken }) => {
 
       productsApi.create(adminToken, originalPayload).then((createResponse) => {
         const productId = createResponse.body._id;
@@ -147,8 +141,7 @@ describe("API - Produtos - Atualizar", () => {
       quantidade: 12,
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi.create(token, originalPayload).then((createResponse) => {
         const productId = createResponse.body._id;

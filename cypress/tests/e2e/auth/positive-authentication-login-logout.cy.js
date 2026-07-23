@@ -1,20 +1,21 @@
 import AdminHomePage from "../../../pages/AdminHomePage";
 import LoginPage from "../../../pages/LoginPage";
-import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
+import { createAdminUser } from "../../../support/helpers/admin-helper";
 
 describe("E2E - Autenticação", () => {
   it("login e logout", () => {
     const loginPage = new LoginPage();
     const adminHomePage = new AdminHomePage();
 
-    cy.visit("/");
+    createAdminUser().then((adminUser) => {
+      cy.visit("/");
+      loginPage.login(adminUser.email, adminUser.password);
 
-    loginPage.login(ADMIN_EMAIL, ADMIN_PASSWORD);
+      cy.url().should("include", "/admin/home");
 
-    cy.url().should("include", "/admin/home");
+      adminHomePage.logout();
 
-    adminHomePage.logout();
-
-    cy.url().should("include", "/login");
+      cy.url().should("include", "/login");
+    });
   });
 });

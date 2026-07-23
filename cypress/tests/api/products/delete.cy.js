@@ -11,11 +11,8 @@ import {
   buildProductPayload,
   uniqueProductName,
 } from "../../../support/data/products";
-import {
-  ADMIN_EMAIL,
-  ADMIN_PASSWORD,
-  uniqueEmail,
-} from "../../../support/data/users";
+import { uniqueEmail } from "../../../support/data/users";
+import { loginAsAdmin } from "../../../support/helpers/admin-helper";
 
 describe("API - Produtos - Excluir", () => {
   const loginApi = new LoginApi();
@@ -37,8 +34,7 @@ describe("API - Produtos - Excluir", () => {
       quantidade: 5,
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi.create(token, productPayload).then((createResponse) => {
         const productId = createResponse.body._id;
@@ -76,8 +72,7 @@ describe("API - Produtos - Excluir", () => {
       administrador: "false",
     };
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((adminLoginResponse) => {
-      const adminToken = adminLoginResponse.body.authorization;
+    loginAsAdmin().then(({ token: adminToken }) => {
 
       productsApi.create(adminToken, productPayload).then((createResponse) => {
         const productId = createResponse.body._id;
@@ -134,8 +129,7 @@ describe("API - Produtos - Excluir", () => {
       quantidade: 3,
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi.create(token, productPayload).then((createResponse) => {
         const productId = createResponse.body._id;

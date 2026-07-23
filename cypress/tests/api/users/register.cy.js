@@ -48,16 +48,15 @@ describe("API - Usuários - Cadastrar", () => {
   });
 
   it("rejeita cadastro com e-mail duplicado", () => {
-    const payload = {
-      nome: "Outro Usuário",
-      email: "fulano@qa.com",
-      password: "teste",
-      administrador: "false",
-    };
+    const payload = buildUserPayload({
+      email: uniqueEmail("duplicado"),
+    });
 
-    usersApi.create(payload, { failOnStatusCode: false }).then((response) => {
-      expect(response.status).to.eq(400);
-      expect(response.body.message).to.eq(createUserResponseDuplicateEmail);
+    usersApi.create(payload).then(() => {
+      usersApi.create(payload, { failOnStatusCode: false }).then((response) => {
+        expect(response.status).to.eq(400);
+        expect(response.body.message).to.eq(createUserResponseDuplicateEmail);
+      });
     });
   });
 

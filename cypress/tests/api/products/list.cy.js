@@ -1,13 +1,11 @@
-import LoginApi from "../../../api/LoginApi";
 import ProductsApi from "../../../api/ProductsApi";
 import {
   buildProductPayload,
   uniqueProductName,
 } from "../../../support/data/products";
-import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
+import { loginAsAdmin } from "../../../support/helpers/admin-helper";
 
 describe("API - Produtos - Listar", () => {
-  const loginApi = new LoginApi();
   const productsApi = new ProductsApi();
 
   it("lista produtos cadastrados e filtra por nome", () => {
@@ -18,8 +16,7 @@ describe("API - Produtos - Listar", () => {
       quantidade: 15,
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi.create(token, productPayload).then((createResponse) => {
         const productId = createResponse.body._id;

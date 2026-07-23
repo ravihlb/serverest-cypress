@@ -1,13 +1,11 @@
-import LoginApi from "../../../api/LoginApi";
 import ProductsApi from "../../../api/ProductsApi";
 import {
   buildProductPayload,
   uniqueProductName,
 } from "../../../support/data/products";
-import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
+import { loginAsAdmin } from "../../../support/helpers/admin-helper";
 
 describe("API - Produtos - Consultar por ID", () => {
-  const loginApi = new LoginApi();
   const productsApi = new ProductsApi();
 
   const getProductResponseNotFound = "Produto não encontrado";
@@ -20,8 +18,7 @@ describe("API - Produtos - Consultar por ID", () => {
       quantidade: 8,
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi.create(token, productPayload).then((createResponse) => {
         const productId = createResponse.body._id;
@@ -45,8 +42,7 @@ describe("API - Produtos - Consultar por ID", () => {
       quantidade: 3,
     });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
+    loginAsAdmin().then(({ token }) => {
 
       productsApi.create(token, productPayload).then((createResponse) => {
         const productId = createResponse.body._id;
