@@ -4,7 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "cypress run",
+    "test:api": "cypress run --spec \"cypress/tests/api/**/*.cy.js\"",
+    "test:e2e": "cypress run --spec \"cypress/tests/e2e/**/*.cy.js\"",
+    "test:open": "cypress open",
+    "lint": "biome check --write .",
+    "format": "biome format --write ."
   },
   "keywords": [],
   "author": "",
