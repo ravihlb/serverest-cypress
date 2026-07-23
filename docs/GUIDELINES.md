@@ -29,7 +29,7 @@ cypress/
 ├── support/
 │   ├── config.js         # Arquivo de support + URL base da API (supportFile em cypress.config.js)
 │   ├── data/             # Dados de teste compartilhados (credenciais, payloads)
-│   ├── helpers/          # Helpers de assercao (sem classes de POM ou cliente de API)
+│   ├── helpers/          # Helpers de assercao e autenticacao (auth-helper, admin-helper)
 │   └── commands.js       # Comandos customizados do Cypress (ex.: wrappers cy.session)
 └── …
 cypress.config.js
@@ -187,9 +187,34 @@ describe("E2E - Autenticação", () => {
 
 ### beforeEach - setup de autenticação
 
-Quando um fluxo exige um usuário autenticado e o spec tem **vários testes**, centralize o login em `beforeEach`. Para um spec com um único teste, faça o login no início do corpo do teste.
+Quando um fluxo exige um usuário autenticado e o spec tem **vários testes**, centralize a autenticação em `beforeEach`. Para um spec com um único teste, faça o setup no início do corpo do teste.
 
-**Login via UI:**
+**Specs que testam o fluxo de login** (`cypress/tests/e2e/auth/`) devem continuar usando `LoginPage` — o login via UI é o comportamento sob teste.
+
+**Demais specs E2E** devem autenticar via API e injetar o token no `localStorage` antes de carregar a UI. O ServeRest front persiste sessão em `localStorage` (chaves `serverest/userToken`, `serverest/userEmail`, `serverest/userNome`) — não usa cookies. Use o helper `authenticateViaApi()` de `cypress/support/helpers/auth-helper.js` (ou o comando `cy.authenticateViaApi()`):
+
+```js
+import { createAdminUser, loginAsAdmin } from "../../support/helpers/admin-helper";
+import { authenticateViaApi } from "../../support/helpers/auth-helper";
+
+// Usuário criado na hora — login via API dentro do helper
+createAdminUser().then((adminUser) => {
+  authenticateViaApi(adminUser);
+  cy.url().should("include", "/admin/home");
+});
+
+// Token já obtido (ex.: loginAsAdmin + setup via API)
+loginAsAdmin().then(({ adminUser, token }) => {
+  authenticateViaApi(adminUser, token);
+  cy.url().should("include", "/admin/home");
+});
+```
+
+O helper obtém o token com `POST /login` quando não informado e usa `cy.visit(..., { onBeforeLoad })` para definir o `localStorage` antes do app carregar — padrão recomendado pelo Cypress para login programático ([Custom Login Commands](https://docs.cypress.io/guides/end-to-end-testing/testing-your-app#Custom-Login-Commands)).
+
+Para reutilizar sessão entre specs com as mesmas credenciais, envolva o setup em `cy.session()` ([cy.session](https://docs.cypress.io/api/commands/session)).
+
+**Login via UI** (apenas em specs de autenticação):
 
 ```js
 beforeEach(() => {
@@ -202,7 +227,7 @@ beforeEach(() => {
 });
 ```
 
-**Login via API** (armazene o token para requests subsequentes):
+**Token para requests de API** (specs de API, sem visitar a UI):
 
 ```js
 beforeEach(() => {
@@ -217,7 +242,6 @@ beforeEach(() => {
 - Use caminhos relativos em `cy.visit()` - `baseUrl` aponta para o frontend do ServeRest.
 - Use credenciais e builders de payload de `cypress/support/data/`.
 - Confirme a navegação com `cy.url().should("include", "…")`.
-- Prefira `cy.session()` em comandos customizados quando o mesmo usuário for reutilizado entre specs.
 
 ## Arrange-Act-Assert
 
@@ -254,7 +278,6 @@ it("adiciona produto ao carrinho", () => {
 
 ```js
 describe("API - Produtos - Cadastrar", () => {
-  const loginApi = new LoginApi();
   const productsApi = new ProductsApi();
 
   const createProductResponseSuccess = "Cadastro realizado com sucesso";
@@ -262,9 +285,7 @@ describe("API - Produtos - Cadastrar", () => {
   it("cadastra produto com todos os campos obrigatórios", () => {
     const productPayload = buildProductPayload({ /* … */ });
 
-    loginApi.login(ADMIN_EMAIL, ADMIN_PASSWORD).then((loginResponse) => {
-      const token = loginResponse.body.authorization;
-
+    loginAsAdmin().then(({ token }) => {
       productsApi.create(token, productPayload).then((createResponse) => {
         expect(createResponse.status).to.eq(201);
         expect(createResponse.body.message).to.eq(createProductResponseSuccess);
@@ -287,12 +308,15 @@ Crie uma instância por page ou cliente usado no fluxo antes de qualquer ação.
 ```js
 // E2E spec - POMs compartilhados no nivel describe
 describe("E2E - Produtos (Cadastrar negativo)", () => {
-  const loginPage = new LoginPage();
+  const adminHomePage = new AdminHomePage();
   const registerProductPage = new RegisterProductPage();
 
   beforeEach(() => {
-    cy.visit("/");
-    loginPage.login(ADMIN_EMAIL, ADMIN_PASSWORD);
+    createAdminUser().then((adminUser) => {
+      authenticateViaApi(adminUser);
+      cy.url().should("include", "/admin/home");
+      adminHomePage.openProductRegister();
+    });
   });
 
   it("rejeita cadastro sem nome", () => {
@@ -337,6 +361,21 @@ productsApi.create(token, buildProductPayload({ nome: "Produto Teste" })).then((
 - Credenciais de usuário e payloads de cadastro: constantes ou builders de `cypress/support/data/users.js`.
 - Payloads de produto: builders de `cypress/support/data/products.js`.
 - URLs de API e headers compartilhados: `cypress/support/config.js`.
+- Admin para testes: crie via API com `buildAdminPayload()` (e-mail único via `uniqueEmail`) e os helpers `createAdminUser()` / `loginAsAdmin()` em `cypress/support/helpers/admin-helper.js`. Não use o admin seed do ambiente público (`fulano@qa.com`).
+
+```js
+import { buildAdminPayload } from "../../support/data/users";
+import { createAdminUser, loginAsAdmin } from "../../support/helpers/admin-helper";
+
+createAdminUser().then((adminUser) => {
+  authenticateViaApi(adminUser);
+});
+
+loginAsAdmin().then(({ token, adminUser }) => {
+  authenticateViaApi(adminUser, token);
+  productsApi.create(token, productPayload);
+});
+```
 
 ```js
 const productPayload = buildProductPayload({
