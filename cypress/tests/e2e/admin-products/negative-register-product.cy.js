@@ -1,19 +1,19 @@
 import AdminHomePage from "../../../pages/AdminHomePage";
-import LoginPage from "../../../pages/LoginPage";
 import RegisterProductPage from "../../../pages/RegisterProductPage";
-import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../../../support/data/users";
+import { createAdminUser } from "../../../support/helpers/admin-helper";
+import { authenticateViaApi } from "../../../support/helpers/auth-helper";
 
 describe("E2E - Produtos (Cadastrar negativo)", () => {
-  const loginPage = new LoginPage();
   const adminHomePage = new AdminHomePage();
   const registerProductPage = new RegisterProductPage();
 
   beforeEach(() => {
-    cy.visit("/");
-    loginPage.login(ADMIN_EMAIL, ADMIN_PASSWORD);
-    cy.url().should("include", "/admin/home");
-    adminHomePage.openProductRegister();
-    cy.url().should("include", "/admin/cadastrarprodutos");
+    createAdminUser().then((adminUser) => {
+      authenticateViaApi(adminUser);
+      cy.url().should("include", "/admin/home");
+      adminHomePage.openProductRegister();
+      cy.url().should("include", "/admin/cadastrarprodutos");
+    });
   });
 
   it("rejeita cadastro sem nome", () => {

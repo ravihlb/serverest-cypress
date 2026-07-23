@@ -1,13 +1,9 @@
 import UsersApi from "../../../api/UsersApi";
 import AdminHomePage from "../../../pages/AdminHomePage";
-import LoginPage from "../../../pages/LoginPage";
 import UsersListPage from "../../../pages/UsersListPage";
-import {
-  ADMIN_EMAIL,
-  ADMIN_PASSWORD,
-  buildUserPayload,
-  uniqueEmail,
-} from "../../../support/data/users";
+import { buildUserPayload, uniqueEmail } from "../../../support/data/users";
+import { createAdminUser } from "../../../support/helpers/admin-helper";
+import { authenticateViaApi } from "../../../support/helpers/auth-helper";
 import {
   verifyUserRowNotExist,
   verifyUserRowVisible,
@@ -15,7 +11,6 @@ import {
 
 describe("E2E - Usuários (Excluir)", () => {
   it("exclui usuário cadastrado", () => {
-    const loginPage = new LoginPage();
     const adminHomePage = new AdminHomePage();
     const usersListPage = new UsersListPage();
     const usersApi = new UsersApi();
@@ -26,15 +21,16 @@ describe("E2E - Usuários (Excluir)", () => {
     });
 
     usersApi.create(targetUser).then(() => {
-      cy.visit("/");
-      loginPage.login(ADMIN_EMAIL, ADMIN_PASSWORD);
-      cy.url().should("include", "/admin/home");
-      adminHomePage.openUsersList();
-      verifyUserRowVisible(usersListPage, targetUser.email);
+      createAdminUser().then((adminUser) => {
+        authenticateViaApi(adminUser);
+        cy.url().should("include", "/admin/home");
+        adminHomePage.openUsersList();
+        verifyUserRowVisible(usersListPage, targetUser.email);
 
-      usersListPage.deleteUser(targetUser.email);
+        usersListPage.deleteUser(targetUser.email);
 
-      verifyUserRowNotExist(usersListPage, targetUser.email);
+        verifyUserRowNotExist(usersListPage, targetUser.email);
+      });
     });
   });
 });

@@ -1,26 +1,24 @@
 import AdminHomePage from "../../../pages/AdminHomePage";
-import LoginPage from "../../../pages/LoginPage";
 import UsersListPage from "../../../pages/UsersListPage";
-import {
-  ADMIN_EMAIL,
-  ADMIN_NAME,
-  ADMIN_PASSWORD,
-} from "../../../support/data/users";
+import { createAdminUser } from "../../../support/helpers/admin-helper";
+import { authenticateViaApi } from "../../../support/helpers/auth-helper";
 import { verifyUserRowVisible } from "../../../support/helpers/list-helper";
 
 describe("E2E - Usuários (Listar)", () => {
   it("lista usuários cadastrados", () => {
-    const loginPage = new LoginPage();
     const adminHomePage = new AdminHomePage();
     const usersListPage = new UsersListPage();
 
-    cy.visit("/");
-    loginPage.login(ADMIN_EMAIL, ADMIN_PASSWORD);
-    cy.url().should("include", "/admin/home");
+    createAdminUser({ nome: "Admin Listagem" }).then((adminUser) => {
+      authenticateViaApi(adminUser);
+      cy.url().should("include", "/admin/home");
 
-    adminHomePage.openUsersList();
+      adminHomePage.openUsersList();
 
-    cy.url().should("include", "/admin/listarusuarios");
-    verifyUserRowVisible(usersListPage, ADMIN_EMAIL, { nome: ADMIN_NAME });
+      cy.url().should("include", "/admin/listarusuarios");
+      verifyUserRowVisible(usersListPage, adminUser.email, {
+        nome: adminUser.nome,
+      });
+    });
   });
 });
