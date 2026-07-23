@@ -1,8 +1,6 @@
 export const DEFAULT_PASSWORD = "teste";
 
-export const ADMIN_EMAIL = "fulano@qa.com";
-export const ADMIN_PASSWORD = "teste";
-export const ADMIN_NAME = "Fulano da Silva";
+export const ADMIN_PASSWORD = DEFAULT_PASSWORD;
 
 export function uniqueEmail(localPart = "usuario") {
   return `${localPart}.${Date.now()}@qa.com`;
@@ -16,4 +14,14 @@ export function buildUserPayload(overrides = {}) {
     administrador: "false",
     ...overrides,
   };
+}
+
+export function buildAdminPayload(overrides = {}) {
+  return buildUserPayload({
+    nome: "Admin Teste",
+    email: uniqueEmail("admin"),
+    password: DEFAULT_PASSWORD,
+    administrador: "true",
+    ...overrides,
+  });
 }
